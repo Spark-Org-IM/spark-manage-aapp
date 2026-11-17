@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Server-status strings extracted from spark-androidapp (bd0b822..24f0bfa). -->
+<resources>
+    <string name="menu_status">Status</string>
+    <string name="status_empty">No server status available.</string>
+    <string name="status_node_specs">%1$s · %2$d cores</string>
+    <string name="status_node_online">Online</string>
+    <string name="status_node_offline">Offline</string>
+    <string name="status_detail_unknown_node">Unknown node</string>
+    <string name="status_detail_no_data">Waiting for data…</string>
+    <string name="status_detail_updated_at">Updated %1$s</string>
+    <string name="status_detail_cores">%1$d cores</string>
+    <string name="status_detail_cores_physical">%1$d (%2$d physical)</string>
+    <string name="status_detail_fast_refresh">Fast refresh</string>
+    <string name="status_detail_fast_stop">Stop (%1$ds)</string>
+    <string name="status_detail_cpu">CPU</string>
+    <string name="status_detail_memory">Memory</string>
+    <string name="status_detail_swap">Swap</string>
+    <string name="status_detail_load">Load average</string>
+    <string name="status_detail_network">Network</string>
+    <string name="status_detail_connections">Connections</string>
+    <string name="status_detail_disk">Storage</string>
+    <string name="status_detail_specs">Specifications</string>
+    <string name="status_detail_value_pair">%1$s / %2$s</string>
+    <string name="status_detail_load_value">1m %1$.2f · 5m %2$.2f · 15m %3$.2f</string>
+    <string name="status_detail_network_value">↑ %1$s · ↓ %2$s</string>
+    <string name="status_detail_connections_value">TCP %1$d · UDP %2$d</string>
+    <string name="status_detail_spec_cpu">Processor</string>
+    <string name="status_detail_spec_cores">CPU cores</string>
+    <string name="status_detail_spec_arch">Architecture</string>
+    <string name="status_detail_spec_os">Operating system</string>
+    <string name="status_detail_spec_kernel">Kernel</string>
+    <string name="status_detail_spec_gpu">GPU</string>
+    <string name="status_detail_spec_virtualization">Virtualization</string>
+    <string name="status_detail_spec_region">Region</string>
+    <string name="status_detail_spec_mem">Memory total</string>
+    <string name="status_detail_spec_disk">Disk total</string>
+    <string name="settings_status_poll_title">Status refresh interval</string>
+    <string name="settings_status_poll_15s">Every 15 seconds</string>
+    <string name="settings_status_poll_30s">Every 30 seconds</string>
+    <string name="settings_status_poll_60s">Every 60 seconds</string>
+    <string name="account_kind_status">Status</string>
+    <string name="instance_status_label">Status server</string>
+    <string name="instance_status_hint">Blank = automatic</string>
+    <string name="instance_sync_status_changed">Status server updated: %1$s</string>
+    <string name="instance_sync_status_held">Status server update held (unreachable); old address kept.</string>
+    <string name="instance_diff_status">Status server: %1$s → %2$s</string>
+    <string name="instance_conflict_status">Status server is still signed in. Sign out on the Account page first.</string>
+    <string name="admin_hub_status_summary">Nodes, announcements and maintenance</string>
+    <string name="admin_hub_status_plan_title">Status management (planned)</string>
+    <string name="admin_hub_status_plan_message">Planned scope: manage nodes, announcements and maintenance windows. It needs a Komari administrator account. The admin endpoints must be verified against the deployed Komari version before implementation.</string>
+</resources>
