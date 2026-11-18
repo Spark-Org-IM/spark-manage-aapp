@@ -162,7 +162,13 @@
     <string name="settings_theme_title">主题</string>
     <string name="settings_theme_follow_system">跟随系统</string>
     <string name="settings_theme_light">浅色</string>
-    <string name="settings_theme_dark">深色（纯黑）</string>
+    <string name="settings_theme_dark">深色</string>
+
+    <string name="settings_theme_color_title">主题色</string>
+    <string name="settings_theme_color_default">默认</string>
+    <string name="settings_theme_color_wallpaper">跟随壁纸</string>
+    <string name="settings_theme_color_hint">使用系统从桌面壁纸提取的配色。</string>
+    <string name="settings_theme_color_unsupported">从壁纸取色需要 Android 12 及以上；当前设备使用默认配色。</string>
 
 
     <string name="settings_logging_title">诊断</string>
@@ -247,7 +253,7 @@
 
     <!-- Instance address page -->
     <string name="settings_instance_title">实例地址</string>
-    <string name="settings_instance_summary">主业务：%1$s\n论坛：%2$s</string>
+    <string name="settings_instance_summary">主业务：%1$s\n状态：%2$s\n论坛：%3$s</string>
     <string name="instance_address_title">实例地址</string>
     <string name="instance_address_desc">主业务/论坛留空时自动使用同步源或内置默认。自动同步不会把这些输入框填上。</string>
     <string name="instance_sync_label">同步服务器（必填）</string>

@@ -163,7 +163,13 @@
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_follow_system">Follow system</string>
     <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark (pure black)</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_theme_color_title">Theme color</string>
+    <string name="settings_theme_color_default">Default</string>
+    <string name="settings_theme_color_wallpaper">Follow wallpaper</string>
+    <string name="settings_theme_color_hint">Uses the palette the system derives from the wallpaper.</string>
+    <string name="settings_theme_color_unsupported">Wallpaper colors require Android 12 or newer; this device uses the default palette.</string>
 
 
     <string name="settings_logging_title">Diagnostics</string>
@@ -263,7 +269,7 @@
 
     <!-- Instance address page -->
     <string name="settings_instance_title">Instance addresses</string>
-    <string name="settings_instance_summary">Main: %1$s\nForum: %2$s</string>
+    <string name="settings_instance_summary">Main: %1$s\nStatus: %2$s\nForum: %3$s</string>
     <string name="instance_address_title">Instance addresses</string>
     <string name="instance_address_desc">Blank main/forum fields use the sync source or built-in default. Automatic sync never fills these fields in.</string>
     <string name="instance_sync_label">Sync server (required)</string>

@@ -16,6 +16,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.InstanceConfigRepository
 import org.sparkorg.sparkmanage.data.SettingsRepository
+import org.sparkorg.sparkmanage.data.ThemeColorManager
 import org.sparkorg.sparkmanage.databinding.FragmentSettingsBinding
 
 /**
@@ -46,6 +47,7 @@ class SettingsFragment : Fragment() {
 
         setupLanguageDropdown()
         setupThemeDropdown()
+        setupThemeColorDropdown()
         setupStatusPollDropdown()
         setupLoggingSwitch()
     }
@@ -120,6 +122,69 @@ class SettingsFragment : Fragment() {
                     // Takes effect immediately; the activity is recreated with
                     // the new night mode and this fragment is restored after.
                     AppThemeManager.applyTheme(theme)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+    }
+
+    /**
+     * Populates the theme-color dropdown.
+     *
+     * The spinner is only usable on Android 12+, where the platform can hand
+     * the app a palette derived from the wallpaper. On older releases the
+     * row stays visible with an explanation instead of hiding the feature, so
+     * users know why the option is missing and minSdk stays at 23.
+     */
+    private fun setupThemeColorDropdown() {
+        if (!ThemeColorManager.isWallpaperColorSupported()) {
+            // Keep the explanation visible but remove the unusable control.
+            binding.dropdownThemeColor.visibility = View.GONE
+            binding.textThemeColorHint.setText(R.string.settings_theme_color_unsupported)
+            return
+        }
+        binding.dropdownThemeColor.visibility = View.VISIBLE
+        binding.textThemeColorHint.setText(R.string.settings_theme_color_hint)
+
+        val labels = ThemeColorManager.SELECTABLE_THEME_COLORS.map { value ->
+            when (value) {
+                SettingsRepository.THEME_COLOR_WALLPAPER ->
+                    getString(R.string.settings_theme_color_wallpaper)
+                else -> getString(R.string.settings_theme_color_default)
+            }
+        }
+
+        val adapter = ArrayAdapter(
+            requireContext(), R.layout.item_language_dropdown, labels
+        )
+        binding.dropdownThemeColor.adapter = adapter
+
+        val currentIndex = ThemeColorManager.indexForThemeColor(
+            SettingsRepository.getThemeColor(requireContext())
+        )
+        // setSelection fires onItemSelected immediately. Skip that first
+        // callback so opening the screen does not recreate the activity.
+        var isInitializing = true
+        binding.dropdownThemeColor.setSelection(currentIndex)
+        binding.dropdownThemeColor.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    if (isInitializing) {
+                        isInitializing = false
+                        return
+                    }
+                    val value = ThemeColorManager.themeColorForIndex(position)
+                    if (SettingsRepository.getThemeColor(requireContext()) == value) return
+                    SettingsRepository.setThemeColor(requireContext(), value)
+                    // SparkApplication registers the dynamic-color callback
+                    // with a precondition, so a recreate is enough to apply
+                    // or drop the wallpaper palette right away.
+                    requireActivity().recreate()
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit

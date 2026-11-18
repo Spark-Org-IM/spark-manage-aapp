@@ -11,10 +11,12 @@
         android:name="org.sparkorg.sparkmanage.SparkApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        tools:targetApi="33">
 
         <!-- Management hub (launcher). -->
         <activity
@@ -60,6 +62,17 @@
         <activity
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminHomeNewsActivity"
             android:exported="false" />
+
+        <!-- AppCompat persists the per-app locale on API 32 and below through
+             this metadata holder; Android 13+ uses localeConfig instead. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <!-- Digital Asset Links declaration for the Autofill service (Bitwarden).
              Must stay in sync with /.well-known/assetlinks.json on that domain. -->

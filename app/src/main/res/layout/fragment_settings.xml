@@ -88,6 +88,41 @@
         android:layout_marginTop="8dp"
         android:spinnerMode="dropdown" />
 
+    <!-- Theme color: the spinner is available on Android 12+, where the
+         system can hand the app a palette derived from the wallpaper. On
+         older releases the row explains why it is unavailable, so the app
+         keeps its built-in palette and minSdk stays at 23. -->
+    <LinearLayout
+        android:id="@+id/group_theme_color"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/text_theme_color_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_theme_color_title"
+            android:textSize="16sp" />
+
+        <Spinner
+            android:id="@+id/dropdown_theme_color"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:spinnerMode="dropdown" />
+
+        <TextView
+            android:id="@+id/text_theme_color_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/settings_theme_color_hint"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
     <!-- Status poll interval -->
     <TextView
         android:id="@+id/text_status_poll_title"
