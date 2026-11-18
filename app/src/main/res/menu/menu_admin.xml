@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Overflow actions of the management screen. The home-news picker is only
+     shown while the News tab is selected. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_admin_home_news"
+        android:title="@string/admin_home_news"
+        android:visible="false"
+        app:showAsAction="never" />
+</menu>

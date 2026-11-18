@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night palette, overridden to avoid the default Material3 dark grey.
+     "Dark" means pure black here, matching common app conventions. -->
+<resources>
+    <color name="app_night_background">#FF000000</color>
+    <color name="app_night_surface">#FF000000</color>
+    <color name="app_night_on_background">#FFF2F2F2</color>
+    <color name="app_night_on_surface">#FFF2F2F2</color>
+    <color name="app_night_on_surface_variant">#FFB0B0B0</color>
+</resources>

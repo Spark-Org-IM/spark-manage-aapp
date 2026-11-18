@@ -1,8 +1,12 @@
 # 剥离与接入说明
 
-本目录只保存「服务器状态」功能的源码与资源（来源提交 `24f0bfa`，主应用在 `4d1e264` 中移除）。功能原本嵌在 Spark ORG 主客户端里，
-和主站账号、论坛账号、实例地址配置共用同一套 UI 与存储。要把它做成独立软件，
-下面这些接线点需要重新实现或复制。
+> 2026-11-18 更新：功能已完成迁入。本应用已经包含 Gradle 工程骨架，
+> 包名为 `org.sparkorg.sparkmanage`，状态页、状态账号、状态地址与刷新间隔
+> 均已在 `MainActivity` / `StatusActivity` / `SettingsActivity` 中接线完成。
+> 本文保留为迁移记录，供后续核对来源与依赖。
+
+服务器状态功能来源提交 `24f0bfa`，主应用在 `4d1e264` 中移除。功能原本嵌在
+Spark ORG 主客户端里，和主站账号、论坛账号、实例地址配置共用同一套 UI 与存储。
 
 ## 1. 直接可复用的部分
 
@@ -151,16 +155,18 @@ fun setStatusPollIntervalSeconds(context: Context, seconds: Int)
 - 实例地址页「状态服务器」输入框
 - 管理菜单「状态页管理（计划中）」占位入口
 
-## 4. 开工建议
+## 4. 迁入步骤（已完成）
 
-1. 新建 Gradle 工程，包名建议 `org.sparkorg.sparkmanage`，
-   `minSdk 23`、`compileSdk 36`，Material3。
-2. 先把 `KomariModels.kt` + `KomariApi.kt` + `KomariRepository.kt` 接进来，
-   跑通「匿名拉取节点列表」。
-3. 再加 `ui/status` 的列表页与详情页（把 Navigation 换成 Activity 跳转）。
-4. 然后加登录页、加密存储、地址配置、刷新间隔。
-5. 最后再做可选功能：前台服务/WorkManager 轮询、离线告警、通知。
-6. 不要复用主应用的 `spark_...` 令牌——状态服务使用 Komari 自己的
+1. 工程骨架直接 fork 主应用，再剪掉浏览类页面，包名改为
+   `org.sparkorg.sparkmanage`，`minSdk 23`、`targetSdk 36`、Material3。
+2. `KomariModels.kt` + `KomariApi.kt` + `KomariRepository.kt` +
+   `MetricsHistoryStore.kt` 已接入。
+3. `ui/status` 的列表与详情由 `StatusActivity` 承载，使用独立的
+   `status_navigation.xml`，不再占用主应用导航图。
+4. 状态账号（`Kind.STATUS`）、加密存储、状态地址与刷新间隔均已在
+   `AccountRepository` / `SettingsRepository` / 设置页恢复。
+5. 后续可选：前台服务 / WorkManager 轮询、离线告警、通知。
+6. 不复用主应用的 `spark_...` 令牌——状态服务使用 Komari 自己的
    session token。
 
 ## 5. 已知限制
@@ -169,5 +175,5 @@ fun setStatusPollIntervalSeconds(context: Context, seconds: Int)
   该部署的 `/api/records` 历史接口不可用，所以历史曲线由
   `MetricsHistoryStore` 在内存中累积。
 - 原实现没有 WebSocket / Pusher，靠固定间隔轮询。
-- 代码按原始包名 `org.sparkorg.sparkorg` 保存，方便直接对照源仓库；
-  新工程改名时注意 ViewBinding 生成类（如 `FragmentStatusBinding`）也随之变化。
+- 迁入时包名整体替换为 `org.sparkorg.sparkmanage`；对照源仓库时注意
+  ViewBinding 生成类（如 `FragmentStatusBinding`）的包名也随之变化。

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings graph: preferences and the instance address editor. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_settings_graph"
+    app:startDestination="@id/nav_settings">
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="org.sparkorg.sparkmanage.ui.settings.SettingsFragment"
+        android:label="@string/menu_settings"
+        tools:layout="@layout/fragment_settings">
+        <action
+            android:id="@+id/action_nav_settings_to_nav_instance_address"
+            app:destination="@id/nav_instance_address" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_instance_address"
+        android:name="org.sparkorg.sparkmanage.ui.settings.InstanceAddressFragment"
+        android:label="@string/instance_address_title"
+        tools:layout="@layout/fragment_instance_address" />
+
+</navigation>

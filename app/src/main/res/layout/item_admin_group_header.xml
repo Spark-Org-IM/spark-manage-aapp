@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Section header inside a management list (for example Pinned / Enabled /
+     Disabled in the news tab). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/text_admin_group_header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="6dp"
+    android:textColor="?attr/colorPrimary"
+    android:textSize="13sp"
+    android:textStyle="bold" />

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Required for all API calls (site, forum, Komari). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name="org.sparkorg.sparkmanage.SparkApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!-- Management hub (launcher). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Site / forum account sign-in (Device Code and password). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.AccountActivity"
+            android:exported="false" />
+
+        <!-- Instance addresses, language, theme, status poll, logging. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.SettingsActivity"
+            android:exported="false" />
+
+        <!-- Komari node list and node detail. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.StatusActivity"
+            android:exported="false" />
+
+        <!-- Home-site content management (news / contact / platform). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminActivity"
+            android:exported="false" />
+
+        <!-- Forum moderation (discussions: pin / lock / hide / delete). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Home-page pinned news picker (news.edit only). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminHomeNewsActivity"
+            android:exported="false" />
+
+        <!-- Digital Asset Links declaration for the Autofill service (Bitwarden).
+             Must stay in sync with /.well-known/assetlinks.json on that domain. -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
+    </application>
+</manifest>

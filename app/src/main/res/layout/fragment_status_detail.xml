@@ -90,7 +90,7 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.SparkLineView
+            <org.sparkorg.sparkmanage.ui.status.SparkLineView
                 android:id="@+id/chart_detail_cpu"
                 android:layout_width="match_parent"
                 android:layout_height="90dp"
@@ -114,13 +114,13 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.ProgressBarView
+            <org.sparkorg.sparkmanage.ui.status.ProgressBarView
                 android:id="@+id/bar_detail_ram"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
-            <org.sparkorg.sparkorg.ui.status.SparkLineView
+            <org.sparkorg.sparkmanage.ui.status.SparkLineView
                 android:id="@+id/chart_detail_ram"
                 android:layout_width="match_parent"
                 android:layout_height="70dp"
@@ -144,7 +144,7 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.ProgressBarView
+            <org.sparkorg.sparkmanage.ui.status.ProgressBarView
                 android:id="@+id/bar_detail_swap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -168,7 +168,7 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.SparkLineView
+            <org.sparkorg.sparkmanage.ui.status.SparkLineView
                 android:id="@+id/chart_detail_load"
                 android:layout_width="match_parent"
                 android:layout_height="90dp"
@@ -192,7 +192,7 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.SparkLineView
+            <org.sparkorg.sparkmanage.ui.status.SparkLineView
                 android:id="@+id/chart_detail_network"
                 android:layout_width="match_parent"
                 android:layout_height="90dp"
@@ -216,7 +216,7 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textColor="?android:attr/textColorSecondary" />
 
-            <org.sparkorg.sparkorg.ui.status.SparkLineView
+            <org.sparkorg.sparkmanage.ui.status.SparkLineView
                 android:id="@+id/chart_detail_connections"
                 android:layout_width="match_parent"
                 android:layout_height="80dp"
