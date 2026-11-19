@@ -3,6 +3,11 @@
   <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
     <!-- Customize your theme here. -->
     <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!-- Keep the status bar un-tinted: it uses the app surface instead of the
+         platform default, and the icon contrast follows the day/night theme. -->
+    <item name="android:statusBarColor">?attr/colorSurface</item>
+    <item name="android:windowLightStatusBar">true</item>
   </style>
 
   <style name="AppTheme" parent="Base.AppTheme" />
