@@ -18,6 +18,7 @@ import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.ContentCache
 import org.sparkorg.sparkmanage.data.NewsRepository
 import org.sparkorg.sparkmanage.databinding.ActivityAdminHomeNewsBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -63,6 +64,7 @@ class AdminHomeNewsActivity : AppCompatActivity() {
 
         binding = ActivityAdminHomeNewsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarAdminHomeNews.setNavigationOnClickListener { finish() }
         binding.listAdminHomeNews.layoutManager = LinearLayoutManager(this)

@@ -23,6 +23,7 @@ import org.sparkorg.sparkmanage.data.ContentCache
 import org.sparkorg.sparkmanage.data.ContentKind
 import org.sparkorg.sparkmanage.data.SiteApi
 import org.sparkorg.sparkmanage.databinding.ActivityAdminBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -88,6 +89,7 @@ class AdminActivity : AppCompatActivity() {
 
         binding = ActivityAdminBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarAdmin.setNavigationOnClickListener { finish() }
         binding.toolbarAdmin.inflateMenu(R.menu.menu_admin)

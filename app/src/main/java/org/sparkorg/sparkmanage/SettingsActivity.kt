@@ -6,6 +6,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivitySettingsBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 
 /**
  * Hosts the settings navigation graph.
@@ -27,6 +28,7 @@ class SettingsActivity : AppCompatActivity() {
 
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarSettings.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()

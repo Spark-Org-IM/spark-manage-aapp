@@ -27,6 +27,7 @@ import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.ContentKind
 import org.sparkorg.sparkmanage.databinding.ActivityAdminEditBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -141,6 +142,7 @@ class AdminEditActivity : AppCompatActivity() {
 
         binding = ActivityAdminEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarAdminEdit.title = if (editingSlug == null) {
             getString(R.string.admin_edit_new, kindLabel())

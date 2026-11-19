@@ -20,6 +20,7 @@ import org.sparkorg.sparkmanage.data.ForumDiscussion
 import org.sparkorg.sparkmanage.data.ForumException
 import org.sparkorg.sparkmanage.data.ForumRepository
 import org.sparkorg.sparkmanage.databinding.ActivityAdminForumBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -59,6 +60,7 @@ class AdminForumActivity : AppCompatActivity() {
 
         binding = ActivityAdminForumBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarAdminForum.setNavigationOnClickListener { finish() }
         binding.listAdminForum.layoutManager = LinearLayoutManager(this)

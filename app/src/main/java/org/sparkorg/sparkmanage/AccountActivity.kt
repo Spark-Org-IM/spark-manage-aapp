@@ -9,6 +9,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAccountBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 
 /**
  * Standalone screen that hosts one tab per account.
@@ -57,6 +58,7 @@ class AccountActivity : AppCompatActivity() {
 
         binding = ActivityAccountBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         selectedIndex = savedInstanceState?.getInt(STATE_SELECTED_INDEX) ?: 0
         if (savedInstanceState == null) {

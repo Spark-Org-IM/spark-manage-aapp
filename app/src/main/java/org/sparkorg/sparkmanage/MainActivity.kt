@@ -11,6 +11,7 @@ import org.sparkorg.sparkmanage.data.ForumRepository
 import org.sparkorg.sparkmanage.databinding.ActivityMainBinding
 import org.sparkorg.sparkmanage.ui.admin.AdminActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminForumActivity
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 
 /**
  * Management hub.
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.rowManageHome.setOnClickListener {
             startActivity(Intent(this, AdminActivity::class.java))

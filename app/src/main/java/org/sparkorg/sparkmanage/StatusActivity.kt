@@ -6,6 +6,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityStatusBinding
+import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 
 /**
  * Hosts the status navigation graph (node list and node detail).
@@ -26,6 +27,7 @@ class StatusActivity : AppCompatActivity() {
 
         binding = ActivityStatusBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
 
         binding.toolbarStatus.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
