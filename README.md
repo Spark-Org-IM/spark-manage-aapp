@@ -12,6 +12,24 @@ Spark ORG 的独立管理应用，从主客户端
 | 最低 / 目标 SDK | 23 / 36 |
 | release 混淆 | 关闭（开源项目，保留类名与行号） |
 
+## 下载与正式发布源
+
+正式发布只通过自建的 F-Droid 仓库分发（与主应用同一个仓库、同一把签名密钥）：
+
+```
+https://fdroid.sparkorg.dpdns.org/repo?fingerprint=4f4a990cdce1f658184baba1a92db1396306ce2dc522a620acaffea1c62863cb
+```
+
+添加仓库时请核对仓库签名指纹（F-Droid 会校验仓库元数据签名）：
+
+```
+4F4A 990C DCE1 F658 184B ABA1 A92D B139
+6306 CE2D C522 A620 ACAF FEA1 C628 63CB
+```
+
+- 从该仓库安装的 APK 使用仓库签名密钥签名，可直接覆盖升级。
+- 其他来源（例如 GitHub Releases 上的 CI 产物）**未签名或不使用该密钥**，不能直接覆盖安装，需要重新签名或先卸载。
+
 ## 功能
 
 - **主页内容管理**：新闻 / 联系人 / 开放平台列表，按账号权限动态显示 Tab；
@@ -90,9 +108,25 @@ app/src/main/java/org/sparkorg/sparkmanage/
 
 当前开发环境没有 JDK / Android SDK，构建由 Code on the Go 执行。
 
+## 持续集成
+
+GitHub Actions（`.github/workflows/android.yml`）：
+
+- **每次推送和 PR**（任意分支、任意标签）都执行完整构建验证：`assembleDebug assembleRelease test`。
+- **推送 `v*` 标签**时，在验证通过后创建 GitHub Release，附上
+  `sparkmanage-<tag>-unsigned.apk`（未签名 release）和 `sparkmanage-<tag>-debug.apk`（debug 签名）。
+  这些只是构建产物，签名需要自行处理后再分发；正式分发仍以 F-Droid 仓库为准。
+
+## 仓库
+
+- 主仓库（Gitea）：<https://git.sparkorg.dpdns.org/Spark-Org/spark-manage-aapp>
+- GitHub 镜像：<https://github.com/Spark-Org-IM/spark-manage-aapp>
+
 ## 文档
 
 - [`docs/ADMIN.md`](docs/ADMIN.md)：管理首页结构、权限、主页 / 论坛 / 状态管理设计。
+- [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md)：声明式扩展清单，新增管理页面不必改代码。
+- [`docs/PUSH.md`](docs/PUSH.md)：UnifiedPush 推送规划（服务器变更提醒）。
 - [`docs/PORTING.md`](docs/PORTING.md)：状态功能从主应用剥离时的接线说明。
 
 ## 许可

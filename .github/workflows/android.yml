@@ -1,0 +1,95 @@
+name: Android CI
+
+# 任何推送（任意分支、任意标签）和 PR 都跑一次完整构建做验证；
+# 推送 v* 标签时额外发布 GitHub Release。
+# 发布产物为未签名的 release APK（仓库不保存签名密钥），安装前需要重新签名。
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # 标签构建不取消，避免发布流程被打断。
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Full build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Full build (debug + release + unit tests)
+        run: ./gradlew --stacktrace assembleDebug assembleRelease test
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download APKs
+        uses: actions/download-artifact@v8
+        with:
+          name: apks
+          path: dist
+
+      - name: Rename APKs
+        run: |
+          find dist -name '*.apk' -print
+          release_apk="$(find dist -name 'app-release-unsigned.apk' -print -quit)"
+          debug_apk="$(find dist -name 'app-debug.apk' -print -quit)"
+          mv "$release_apk" "dist/sparkmanage-${GITHUB_REF_NAME}-unsigned.apk"
+          mv "$debug_apk" "dist/sparkmanage-${GITHUB_REF_NAME}-debug.apk"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            CI 构建产物，未签名。
+
+            - `*-unsigned.apk`：release 变体，不含签名，请自行重新签名后再安装/发布。
+            - `*-debug.apk`：debug 变体，使用 AOSP debug 密钥签名，包名为
+              `org.sparkorg.sparkmanage.debug`，可与正式版共存。
+
+            正式发布源见 README（F-Droid 仓库，含仓库签名指纹）。
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/sparkmanage-${GITHUB_REF_NAME}-unsigned.apk" \
+            "dist/sparkmanage-${GITHUB_REF_NAME}-debug.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Spark Manage ${GITHUB_REF_NAME}" \
+            --notes "$NOTES"

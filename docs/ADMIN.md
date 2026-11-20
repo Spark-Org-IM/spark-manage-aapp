@@ -215,6 +215,9 @@ AdminForumActivity
 新增管理页面的方式见 [EXTENSIONS.md](EXTENSIONS.md)：
 接口优先用声明式清单描述，避免每加一个功能就重构一次界面。
 
+服务器侧变更提醒（内容、论坛、状态、实例地址）见 [PUSH.md](PUSH.md)：
+使用 UnifiedPush，不依赖 Google FCM，可自建分发通道。
+
 ---
 
 ## 7. 约束
