@@ -212,6 +212,9 @@ AdminForumActivity
 3. 论坛帖子 / 标签 / 用户管理。
 4. 主页用户管理 Tab（`AdminApi` 已预留接口）。
 
+新增管理页面的方式见 [EXTENSIONS.md](EXTENSIONS.md)：
+接口优先用声明式清单描述，避免每加一个功能就重构一次界面。
+
 ---
 
 ## 7. 约束
