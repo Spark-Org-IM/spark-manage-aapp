@@ -431,4 +431,49 @@
     <string name="manage_status_summary">节点与实时指标</string>
     <string name="manage_account_summary">登录主页与论坛账号</string>
     <string name="manage_settings_summary">实例地址、语言、主题与日志</string>
+    <string name="manage_groups_summary">权限包及其成员</string>
+
+    <!-- UnifiedPush -->
+    <string name="settings_push_title">推送通知</string>
+    <string name="settings_push_switch">接收站内通知</string>
+    <string name="settings_push_summary_off">已关闭</string>
+    <string name="settings_push_summary_on">已开启 · %1$s</string>
+    <string name="settings_push_summary_error">注册失败：%1$s</string>
+    <string name="settings_push_no_distributor">请先安装 UnifiedPush 分发器（例如 ntfy）才能接收推送。</string>
+    <string name="settings_push_not_signed_in">请先登录主页站点以完成推送注册。</string>
+    <string name="settings_push_enabled">推送通知已开启。</string>
+    <string name="settings_push_permission_denied">需要通知权限。</string>
+    <string name="push_channel_name">Spark 推送</string>
+    <string name="push_channel_description">通过 UnifiedPush 投递的站内通知。</string>
+    <string name="push_action_open">打开</string>
+
+    <!-- User groups -->
+    <string name="admin_groups_title">用户组</string>
+    <string name="admin_groups_add">新建用户组</string>
+    <string name="admin_groups_empty">还没有用户组。</string>
+    <string name="admin_groups_member_count">%1$d 名成员</string>
+    <string name="admin_groups_permission_count">%1$d 项权限</string>
+    <string name="admin_groups_none">无权限</string>
+    <string name="admin_group_edit_title">编辑用户组</string>
+    <string name="admin_group_create_title">新建用户组</string>
+    <string name="admin_group_name">组名（小写，2–32）</string>
+    <string name="admin_group_label">显示名称</string>
+    <string name="admin_group_description">描述</string>
+    <string name="admin_group_permissions">权限</string>
+    <string name="admin_group_members">成员（%1$d）</string>
+    <string name="admin_group_member_hint">用户名</string>
+    <string name="admin_group_member_add">添加</string>
+    <string name="admin_group_member_remove">移除成员</string>
+    <string name="admin_group_member_row">%1$s（@%2$s）</string>
+    <string name="admin_group_delete">删除用户组</string>
+    <string name="admin_group_delete_confirm">删除“%1$s”？成员关系也会一并移除。</string>
+    <string name="admin_group_created">用户组已创建。</string>
+    <string name="admin_group_saved">已保存。</string>
+    <string name="admin_group_deleted">已删除。</string>
+    <string name="admin_group_member_added">已添加成员。</string>
+    <string name="admin_group_member_removed">已移除成员。</string>
+    <string name="admin_group_sign_in">请先登录主页站点。</string>
+    <string name="admin_group_admin_only">只有管理员可以修改用户组。</string>
+    <string name="admin_group_failed">失败：%1$s</string>
+    <string name="admin_group_network_error">网络错误</string>
 </resources>

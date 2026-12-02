@@ -4,6 +4,8 @@ import android.app.Application
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.InstanceSyncService
 import org.sparkorg.sparkmanage.data.ThemeColorManager
+import org.sparkorg.sparkmanage.data.push.PushManager
+import org.sparkorg.sparkmanage.data.push.PushNotifications
 import java.util.concurrent.Executors
 
 /**
@@ -25,11 +27,22 @@ class SparkApplication : Application() {
         // No-op below Android 12; below that the built-in theme is used.
         ThemeColorManager.install(this)
 
+        // The channel must exist before the first notification is posted.
+        PushNotifications.ensureChannel(this)
+
         startupExecutor.execute {
             try {
                 InstanceSyncService.sync(applicationContext)
             } catch (e: Exception) {
                 AppLog.w(TAG, "Instance address sync failed", e)
+            }
+            // Recreate a hook that was lost (reinstall, new endpoint, or a
+            // sign-in that happened after push was enabled). No-op when push
+            // is off or an endpoint has not arrived yet.
+            try {
+                PushManager.syncHook(applicationContext)
+            } catch (e: Exception) {
+                AppLog.w(TAG, "Push hook sync failed", e)
             }
         }
     }

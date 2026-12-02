@@ -1,9 +1,40 @@
-# UnifiedPush 支持规划
+# UnifiedPush 支持
 
-> 状态：设计稿，未实现  
+> 状态：**已实现（管理端，站内通知）**  
 > 目标：服务器侧发生变化时，主动推送到 Android 应用；**不依赖 Google FCM**，可自建分发通道。
 
+## 实现摘要
+
+- 依赖：`org.unifiedpush.android:connector:3.3.6`；用户安装 ntfy / NextPush 等分发器。
+- 注册：`PushManager.enable()` → 分发器返回 endpoint → `SparkPushService.onNewEndpoint()`。
+- 服务端：复用网站已有的出站 Webhook（`/api/v2/me/hooks`，`direction=out`、`format=json`），把
+  endpoint 作为 `target_url` 保存；通知发布时 `Notice::dispatchOut()` 直接 POST 原文。
+- 接收：分发器把原始 body 交给 `SparkPushService.onMessage()`，`PushPayload` 解析
+  `{event, notice}` 信封（兼容 ntfy 的 `{title,message}` 与纯文本），按通知 id 去重后弹本地通知。
+- 关闭：`UnifiedPush.unregister()` + 删除对应 Webhook。
+
+### 需要的网站改动（已随本次提交）
+
+1. `/api/v2/me/hooks*` 的 `requireLogin()` 改为 `Auth::meIdentity()`，允许个人令牌（Bearer）——
+   手机端没有浏览器会话，设备码登录只拿到 `spark_…` 令牌。
+2. 修复 `Notice::outboundRequest()` 收到 `find()` 的**语言映射**（数组）时 cast 成 `"Array"` 的问题；
+   JSON 信封额外附带 `titleI18n` / `bodyI18n`，客户端按自身语言选择。
+3. 文档（`ApiDoc.php`）注明 hooks 支持 Bearer。
+
+### 限制
+
+- 网站当前只有「站内通知」会走出站 Webhook；内容/论坛/状态事件还需要在对应保存点调用
+  `Notice::dispatchOut()` 或新增事件分发器，本次未做。
+- 出站 Hook 按**精确目标**匹配：广播通知只发给管理员创建的广播 Hook，个人 Hook 只收到
+  发给该账号的定向通知。因此普通成员的手机暂时收不到广播通知；要做广播推送需要在
+  服务端增加批量分发（队列/分批），而不是把广播直接扇出给所有个人 Hook。
+- 出站 Webhook 只允许公网地址（`urlIsPublic`），自建 ntfy 必须能从服务器访问。
+- ntfy 作为分发器时，ntfy 自身也会显示该 topic 的消息；可在 ntfy 里将该订阅静音。
+- UnifiedPush 只转发 body，不转发 `X-Spark-Signature`，因此 App 不做 HMAC 校验，安全性依赖
+  endpoint（能力 URL，保存在加密偏好中）。
+
 ---
+
 
 ## 0. 范围
 

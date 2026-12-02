@@ -11,6 +11,7 @@ import org.sparkorg.sparkmanage.data.ForumRepository
 import org.sparkorg.sparkmanage.databinding.ActivityMainBinding
 import org.sparkorg.sparkmanage.ui.admin.AdminActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminForumActivity
+import org.sparkorg.sparkmanage.ui.admin.AdminGroupsActivity
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 
 /**
@@ -46,6 +47,9 @@ class MainActivity : AppCompatActivity() {
         }
         binding.rowManageStatus.setOnClickListener {
             startActivity(Intent(this, StatusActivity::class.java))
+        }
+        binding.rowManageGroups.setOnClickListener {
+            startActivity(Intent(this, AdminGroupsActivity::class.java))
         }
         binding.rowManageAccount.setOnClickListener {
             startActivity(Intent(this, AccountActivity::class.java))

@@ -447,4 +447,49 @@
     <string name="manage_status_summary">Nodes and live metrics</string>
     <string name="manage_account_summary">Sign in to the site and the forum</string>
     <string name="manage_settings_summary">Instance addresses, language, theme and logging</string>
+    <string name="manage_groups_summary">Permission bundles and their members</string>
+
+    <!-- UnifiedPush -->
+    <string name="settings_push_title">Push notifications</string>
+    <string name="settings_push_switch">Receive site notices</string>
+    <string name="settings_push_summary_off">Off</string>
+    <string name="settings_push_summary_on">On · %1$s</string>
+    <string name="settings_push_summary_error">Registration failed: %1$s</string>
+    <string name="settings_push_no_distributor">Install a UnifiedPush distributor (for example ntfy) to receive push messages.</string>
+    <string name="settings_push_not_signed_in">Sign in to the home site to finish the registration.</string>
+    <string name="settings_push_enabled">Push notifications enabled.</string>
+    <string name="settings_push_permission_denied">Notification permission is required.</string>
+    <string name="push_channel_name">Spark push</string>
+    <string name="push_channel_description">Site notices delivered through UnifiedPush.</string>
+    <string name="push_action_open">Open</string>
+
+    <!-- User groups -->
+    <string name="admin_groups_title">User groups</string>
+    <string name="admin_groups_add">New group</string>
+    <string name="admin_groups_empty">No groups yet.</string>
+    <string name="admin_groups_member_count">%1$d members</string>
+    <string name="admin_groups_permission_count">%1$d permissions</string>
+    <string name="admin_groups_none">No permissions</string>
+    <string name="admin_group_edit_title">Edit group</string>
+    <string name="admin_group_create_title">New group</string>
+    <string name="admin_group_name">Name (lowercase, 2–32)</string>
+    <string name="admin_group_label">Display name</string>
+    <string name="admin_group_description">Description</string>
+    <string name="admin_group_permissions">Permissions</string>
+    <string name="admin_group_members">Members (%1$d)</string>
+    <string name="admin_group_member_hint">Username</string>
+    <string name="admin_group_member_add">Add</string>
+    <string name="admin_group_member_remove">Remove member</string>
+    <string name="admin_group_member_row">%1$s (@%2$s)</string>
+    <string name="admin_group_delete">Delete group</string>
+    <string name="admin_group_delete_confirm">Delete “%1$s”? Memberships are removed too.</string>
+    <string name="admin_group_created">Group created.</string>
+    <string name="admin_group_saved">Saved.</string>
+    <string name="admin_group_deleted">Deleted.</string>
+    <string name="admin_group_member_added">Member added.</string>
+    <string name="admin_group_member_removed">Member removed.</string>
+    <string name="admin_group_sign_in">Sign in to the home site first.</string>
+    <string name="admin_group_admin_only">Only administrators can change groups.</string>
+    <string name="admin_group_failed">Failed: %1$s</string>
+    <string name="admin_group_network_error">network error</string>
 </resources>

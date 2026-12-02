@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -139,6 +144,30 @@
         android:layout_marginTop="8dp"
         android:spinnerMode="dropdown" />
 
+    <!-- UnifiedPush -->
+    <TextView
+        android:id="@+id/text_push_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:text="@string/settings_push_title"
+        android:textSize="16sp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switch_push"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/settings_push_switch" />
+
+    <TextView
+        android:id="@+id/text_push_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/settings_push_summary_off"
+        android:textSize="12sp" />
+
     <!-- Debug logging -->
     <TextView
         android:id="@+id/text_logging_title"
@@ -156,3 +185,5 @@
         android:text="@string/settings_logging_switch" />
 
 </LinearLayout>
+
+</ScrollView>
