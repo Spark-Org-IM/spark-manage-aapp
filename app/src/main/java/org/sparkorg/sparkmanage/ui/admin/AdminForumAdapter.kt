@@ -72,13 +72,14 @@ internal class AdminForumAdapter(
             if (item.isSticky) badges.add(context.getString(R.string.forum_sticky))
             if (item.isLocked) badges.add(context.getString(R.string.forum_locked))
             if (item.isHidden) badges.add(context.getString(R.string.admin_forum_hidden))
+            if (item.isPrivateDiscussion) {
+                badges.add(context.getString(R.string.forum_private_discussion))
+            }
             binding.textAdminForumBadges.text = badges.joinToString(" · ")
             binding.textAdminForumBadges.visibility =
                 if (badges.isEmpty()) View.GONE else View.VISIBLE
 
-            val canManage = item.canSticky || item.canLock || item.canHide || item.canDelete
-            binding.buttonAdminForumActions.visibility =
-                if (canManage) View.VISIBLE else View.GONE
+            binding.buttonAdminForumActions.visibility = View.VISIBLE
             binding.buttonAdminForumActions.setOnClickListener { onManage(item) }
         }
     }

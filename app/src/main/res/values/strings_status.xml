@@ -47,6 +47,4 @@
     <string name="instance_diff_status">Status server: %1$s → %2$s</string>
     <string name="instance_conflict_status">Status server is still signed in. Sign out on the Account page first.</string>
     <string name="admin_hub_status_summary">Nodes, announcements and maintenance</string>
-    <string name="admin_hub_status_plan_title">Status management (planned)</string>
-    <string name="admin_hub_status_plan_message">Planned scope: manage nodes, announcements and maintenance windows. It needs a Komari administrator account. The admin endpoints must be verified against the deployed Komari version before implementation.</string>
 </resources>

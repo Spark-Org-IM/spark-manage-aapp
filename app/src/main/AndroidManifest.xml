@@ -76,6 +76,35 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Notice centre and editor (settings.manage). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminNoticesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminNoticeEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Local inbox (no network). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminInboxActivity"
+            android:exported="false" />
+
+        <!-- Forum flag queue, discussion context and user management. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumFlagsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumDiscussionActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumUsersActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- UnifiedPush: the distributor (ntfy, NextPush, …) calls this
              service with new endpoints, messages and errors. Not exported;
              the connector's action is the only entry point. -->

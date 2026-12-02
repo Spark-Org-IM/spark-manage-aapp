@@ -476,4 +476,110 @@
     <string name="admin_group_admin_only">只有管理员可以修改用户组。</string>
     <string name="admin_group_failed">失败：%1$s</string>
     <string name="admin_group_network_error">网络错误</string>
+
+    <!-- 通知管理 -->
+    <string name="admin_notices_title">通知管理</string>
+    <string name="admin_notices_empty">暂无通知。</string>
+    <string name="admin_notices_add">新建通知</string>
+    <string name="admin_notice_edit_title">编辑通知</string>
+    <string name="admin_notice_create_title">新建通知</string>
+    <string name="admin_notice_title_zh">标题（简体中文）</string>
+    <string name="admin_notice_title_en">标题（英文）</string>
+    <string name="admin_notice_body_zh">正文（简体中文）</string>
+    <string name="admin_notice_body_en">正文（英文）</string>
+    <string name="admin_notice_level">级别</string>
+    <string name="admin_notice_level_info">信息</string>
+    <string name="admin_notice_level_success">成功</string>
+    <string name="admin_notice_level_warn">警告</string>
+    <string name="admin_notice_level_danger">危险</string>
+    <string name="admin_notice_link">链接（可选）</string>
+    <string name="admin_notice_enabled">启用</string>
+    <string name="admin_notice_schedule">定时（可选，YYYY-MM-DD HH:MM）</string>
+    <string name="admin_notice_starts_at">开始时间</string>
+    <string name="admin_notice_ends_at">结束时间</string>
+    <string name="admin_notice_target">目标</string>
+    <string name="admin_notice_target_all">广播（所有人）</string>
+    <string name="admin_notice_target_single">单个用户名</string>
+    <string name="admin_notice_target_multi">多个用户名</string>
+    <string name="admin_notice_target_user_hint">用户名</string>
+    <string name="admin_notice_target_users_hint">多个用户名用逗号分隔</string>
+    <string name="admin_notice_delete">删除通知</string>
+    <string name="admin_notice_untitled">（未命名通知）</string>
+    <string name="admin_notice_target_users">用户：%1$s</string>
+    <string name="admin_notice_target_user">用户：%1$s</string>
+    <string name="admin_notice_target_all_short">广播</string>
+    <string name="admin_notice_row_meta">%1$s · %2$s</string>
+    <string name="admin_notice_delete_title">删除“%1$s”？</string>
+    <string name="admin_notice_delete_message">通知将从列表中移除，App 内无法撤销。</string>
+    <string name="admin_notice_error_title">至少填写一种语言的标题。</string>
+    <string name="admin_notice_error_body">至少填写一种语言的正文。</string>
+    <string name="admin_notice_error_time">请使用 YYYY-MM-DD HH:MM 格式。</string>
+    <string name="admin_notice_error_target">请至少填写一个用户名。</string>
+
+    <!-- 本地收件箱 -->
+    <string name="admin_inbox_title">收件箱</string>
+    <string name="admin_inbox_empty">还没有管理事件。</string>
+    <string name="admin_inbox_read_all">全部标为已读</string>
+    <string name="admin_inbox_untitled">（未命名事件）</string>
+    <string name="admin_inbox_event_flag">举报</string>
+    <string name="admin_inbox_event_approval">审核</string>
+    <string name="admin_inbox_event_notice">通知</string>
+    <string name="admin_inbox_event_test">测试</string>
+    <string name="admin_inbox_event_other">事件</string>
+
+    <!-- 工作状态与主页入口 -->
+    <string name="manage_work_status_title">工作状态</string>
+    <string name="manage_work_status_work">工作中</string>
+    <string name="manage_work_status_busy">忙碌</string>
+    <string name="manage_work_status_rest">休息</string>
+    <string name="manage_work_status_dnd">勿扰</string>
+    <string name="manage_notices_summary">发布与定时通知</string>
+    <string name="manage_inbox_summary">所有管理事件，包含已静音的</string>
+    <string name="manage_forum_users_summary">搜索、禁言与编辑论坛用户</string>
+
+    <!-- 论坛举报与讨论上下文 -->
+    <string name="admin_forum_flags_title">举报队列</string>
+    <string name="admin_forum_flags_empty">暂无待处理举报。</string>
+    <string name="admin_forum_flags_filter">讨论 #%1$s</string>
+    <string name="admin_forum_flags_load_failed">无法加载举报。</string>
+    <string name="admin_forum_flag_reason_spam">垃圾信息</string>
+    <string name="admin_forum_flag_reason_inappropriate">不当内容</string>
+    <string name="admin_forum_flag_reason_off_topic">偏离主题</string>
+    <string name="admin_forum_flag_reason_other">其他</string>
+    <string name="admin_forum_flag_reason_unknown">举报</string>
+    <string name="admin_forum_flag_actions_title">被举报帖子</string>
+    <string name="admin_forum_flag_dismiss">忽略举报</string>
+    <string name="admin_forum_flag_hide_post">隐藏帖子</string>
+    <string name="admin_forum_flag_delete_post">删除帖子</string>
+    <string name="admin_forum_flag_open_discussion">打开讨论</string>
+    <string name="admin_forum_flag_delete_message">帖子将被删除，App 内无法撤销。</string>
+    <string name="admin_forum_flag_dismissed">已忽略举报。</string>
+    <string name="admin_forum_view_flags">查看举报</string>
+    <string name="forum_private_discussion">私信</string>
+    <string name="admin_forum_discussion_empty">该讨论没有帖子。</string>
+    <string name="admin_forum_post_delete_message">删除这条帖子？App 内无法撤销。</string>
+
+    <!-- 论坛用户 -->
+    <string name="admin_forum_users_title">论坛用户</string>
+    <string name="admin_forum_users_search_hint">搜索用户</string>
+    <string name="admin_forum_users_empty">没有找到用户。</string>
+    <string name="admin_forum_users_load_failed">无法加载用户。</string>
+    <string name="admin_forum_users_suspended">已禁言</string>
+    <string name="admin_forum_users_active">正常</string>
+    <string name="admin_forum_users_no_groups">无用户组</string>
+    <string name="admin_forum_users_suspend">禁言</string>
+    <string name="admin_forum_users_unsuspend">解除禁言</string>
+    <string name="admin_forum_users_suspended_done">用户已禁言。</string>
+    <string name="admin_forum_users_unsuspended">已解除禁言。</string>
+    <string name="admin_forum_users_rename">修改昵称</string>
+    <string name="admin_forum_users_nickname">昵称</string>
+    <string name="admin_forum_users_nickname_empty">请输入昵称。</string>
+    <string name="admin_forum_users_groups">用户组</string>
+    <string name="admin_forum_users_delete_title">删除“%1$s”？</string>
+    <string name="admin_forum_users_delete_message">账号及其帖子将被删除，App 内无法撤销。</string>
+    <string name="admin_forum_users_duration_1d">1 天</string>
+    <string name="admin_forum_users_duration_7d">7 天</string>
+    <string name="admin_forum_users_duration_30d">30 天</string>
+    <string name="admin_forum_users_duration_forever">永久</string>
+    <string name="admin_forum_users_reason">原因（可选）</string>
 </resources>

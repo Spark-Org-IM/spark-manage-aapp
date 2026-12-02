@@ -22,7 +22,9 @@ internal data class ForumDiscussion(
     val canLock: Boolean = false,
     val canHide: Boolean = false,
     val canDelete: Boolean = false,
-    val isHidden: Boolean = false
+    val isHidden: Boolean = false,
+    /** Byōbu private discussion (visible to moderators when flagged). */
+    val isPrivateDiscussion: Boolean = false
 ) {
     /** Flarum's commentCount includes the first post. */
     val replyCount: Int get() = (commentCount - 1).coerceAtLeast(0)
@@ -38,7 +40,11 @@ internal data class ForumPost(
     val editedAt: String?,
     val contentType: String,
     val contentHtml: String,
-    val eventTitle: String?
+    val eventTitle: String?,
+    val isHidden: Boolean = false,
+    val canHide: Boolean = false,
+    val canEdit: Boolean = false,
+    val canDelete: Boolean = false
 ) {
     val isComment: Boolean get() = contentType == "comment"
 }
@@ -67,11 +73,45 @@ internal data class ForumUser(
     val id: String,
     val username: String,
     val displayName: String,
-    val avatarUrl: String?
+    val avatarUrl: String?,
+    val groups: List<ForumGroup> = emptyList(),
+    val suspendedUntil: String? = null,
+    val canSuspend: Boolean = false,
+    val canEdit: Boolean = false,
+    val canEditGroups: Boolean = false,
+    val canDelete: Boolean = false
 ) {
     val label: String
         get() = displayName.ifBlank { username }
+
+    val suspended: Boolean get() = !suspendedUntil.isNullOrBlank()
 }
+
+/** One Flarum group, used by the user-group picker. */
+internal data class ForumGroup(
+    val id: String,
+    val name: String
+)
+
+/**
+ * One entry from Flarum's flag queue (`/api/flags`).
+ *
+ * The flag itself only carries a reason and a reference to the reported post;
+ * the post → discussion → author chain is resolved from `included`.
+ */
+internal data class ForumFlag(
+    val id: String,
+    val reason: String,
+    val reasonDetail: String?,
+    val createdAt: String,
+    val postId: String?,
+    val discussionId: String?,
+    val discussionTitle: String,
+    val authorName: String,
+    val authorAvatar: String?,
+    val postExcerpt: String,
+    val isPrivateDiscussion: Boolean
+)
 
 /** One JSON:API page plus the absolute URL of the next page, if any. */
 internal data class ForumPage<T>(

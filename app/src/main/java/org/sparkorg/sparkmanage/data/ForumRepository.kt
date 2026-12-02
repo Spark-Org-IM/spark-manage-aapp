@@ -142,6 +142,116 @@ internal object ForumRepository {
         }
     }
 
+    fun flags(context: Context): ForumPage<ForumFlag> = write(context) { token ->
+        ForumApi.flags(base(context), token, 0)
+    }
+
+    fun flagsPage(context: Context, url: String): ForumPage<ForumFlag> =
+        write(context) { token ->
+            ForumApi.flagsPage(base(context), token, url)
+        }
+
+    fun dismissFlag(context: Context, postId: String) {
+        write(context) { token ->
+            ForumApi.dismissFlag(base(context), token, postId)
+        }
+    }
+
+    fun hidePost(context: Context, postId: String, hidden: Boolean = true) {
+        write(context) { token ->
+            ForumApi.hidePost(base(context), token, postId, hidden)
+        }
+    }
+
+    fun editPost(context: Context, postId: String, content: String) {
+        write(context) { token ->
+            ForumApi.editPost(base(context), token, postId, content)
+        }
+    }
+
+    fun deletePost(context: Context, postId: String) {
+        write(context) { token ->
+            ForumApi.deletePost(base(context), token, postId)
+        }
+    }
+
+    fun post(context: Context, postId: String): ForumPost = read(context) { token ->
+        ForumApi.post(base(context), token, postId)
+    }
+
+    /* ── forum users ─────────────────────────────────────────────────────── */
+
+    fun users(context: Context, query: String): ForumPage<ForumUser> =
+        write(context) { token ->
+            ForumApi.users(base(context), token, query, 0)
+        }
+
+    fun usersPage(context: Context, url: String): ForumPage<ForumUser> =
+        write(context) { token ->
+            ForumApi.usersPage(base(context), token, url)
+        }
+
+    fun groups(context: Context): List<ForumGroup> = write(context) { token ->
+        ForumApi.groups(base(context), token)
+    }
+
+    /**
+     * Suspends a forum account. [days] null means "permanent", represented as
+     * a suspension far in the future because Flarum has no permanent flag.
+     */
+    fun suspend(context: Context, userId: String, days: Int?, reason: String) {
+        val calendar = java.util.Calendar.getInstance()
+        if (days == null) {
+            calendar.add(java.util.Calendar.YEAR, 100)
+        } else {
+            calendar.add(java.util.Calendar.DAY_OF_YEAR, days)
+        }
+        val format = java.text.SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            java.util.Locale.US
+        ).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }
+        write(context) { token ->
+            ForumApi.suspendUser(
+                base(context),
+                token,
+                userId,
+                format.format(calendar.time),
+                reason
+            )
+        }
+    }
+
+    fun unsuspend(context: Context, userId: String) {
+        write(context) { token ->
+            ForumApi.unsuspendUser(base(context), token, userId)
+        }
+    }
+
+    fun editUser(
+        context: Context,
+        userId: String,
+        displayName: String?,
+        email: String?
+    ) {
+        write(context) { token ->
+            ForumApi.editUser(base(context), token, userId, displayName, email)
+        }
+    }
+
+    fun setUserGroups(context: Context, userId: String, groupIds: List<String>) {
+        write(context) { token ->
+            ForumApi.setUserGroups(base(context), token, userId, groupIds)
+        }
+    }
+
+    fun deleteUser(context: Context, userId: String) {
+        write(context) { token ->
+            ForumApi.deleteUser(base(context), token, userId)
+        }
+    }
+
     /** Runs a read; a stale token is dropped and the request retried anonymously. */
     private fun <T> read(context: Context, block: (String?) -> T): T {
         val token = ForumSessionStore.token(context)

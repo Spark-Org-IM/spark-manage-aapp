@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.sparkorg.sparkmanage.MainActivity
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.WorkStatusStore
 
 /**
  * Local notification for a received push message.
@@ -45,17 +46,28 @@ internal object PushNotifications {
 
     /** True when notifications may be posted right now. */
     fun canPost(context: Context): Boolean {
+        // The system-wide Do Not Disturb switch wins over the app's own mode.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager?.currentInterruptionFilter ==
+                NotificationManager.INTERRUPTION_FILTER_NONE
+            ) {
+                return false
+            }
+        }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             return ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
         }
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+        return true
     }
 
     /** Shows [payload]; the caller has already de-duplicated it. */
     @SuppressLint("MissingPermission")
     fun show(context: Context, payload: PushPayload) {
+        if (!WorkStatusStore.allowsNotification(context, payload.event)) return
         if (!canPost(context)) return
         ensureChannel(context)
 

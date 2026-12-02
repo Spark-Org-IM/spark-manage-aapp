@@ -51,7 +51,12 @@ internal data class PushPayload(
     companion object {
 
         /** Event types the app is allowed to display. */
-        private val ALLOWED_EVENTS = setOf("notice.publish", "push.test")
+        private val ALLOWED_EVENTS = setOf(
+            "notice.publish",
+            "push.test",
+            "forum.flag",
+            "forum.approval"
+        )
 
         /** A message with no id still needs a stable dedupe key. */
         private fun fallbackId(text: String): String =
@@ -112,17 +117,22 @@ internal data class PushPayload(
                 )
             }
 
-            // ntfy-style object: {"title": "...", "message": "..."}.
+            // ntfy-style object: {"title": "...", "message": "..."}. The site's
+            // bridge may also send `{event, title, body}` without a `notice`.
+            val rootEvent = json.optString("event").ifBlank { "notice.publish" }
+            if (rootEvent !in ALLOWED_EVENTS) return null
             val ntfyTitle = json.optString("title")
             val ntfyBody = json.optString("message").ifBlank { json.optString("body") }
             if (ntfyTitle.isNotBlank() || ntfyBody.isNotBlank()) {
                 return PushPayload(
                     id = json.optString("id").ifBlank { fallbackId(text) },
-                    event = "notice.publish",
+                    event = rootEvent,
                     title = ntfyTitle.ifBlank { defaultTitle() },
                     body = ntfyBody.take(MAX_BODY),
                     level = normalizeLevel(json.optString("level")),
-                    link = safeLink(json.optString("click")),
+                    link = safeLink(
+                        json.optString("click").ifBlank { json.optString("link") }
+                    ),
                     sentAt = null
                 )
             }

@@ -492,4 +492,110 @@
     <string name="admin_group_admin_only">Only administrators can change groups.</string>
     <string name="admin_group_failed">Failed: %1$s</string>
     <string name="admin_group_network_error">network error</string>
+
+    <!-- Notice centre -->
+    <string name="admin_notices_title">Notices</string>
+    <string name="admin_notices_empty">No notices yet.</string>
+    <string name="admin_notices_add">New notice</string>
+    <string name="admin_notice_edit_title">Edit notice</string>
+    <string name="admin_notice_create_title">New notice</string>
+    <string name="admin_notice_title_zh">Title (Simplified Chinese)</string>
+    <string name="admin_notice_title_en">Title (English)</string>
+    <string name="admin_notice_body_zh">Body (Simplified Chinese)</string>
+    <string name="admin_notice_body_en">Body (English)</string>
+    <string name="admin_notice_level">Level</string>
+    <string name="admin_notice_level_info">Info</string>
+    <string name="admin_notice_level_success">Success</string>
+    <string name="admin_notice_level_warn">Warning</string>
+    <string name="admin_notice_level_danger">Danger</string>
+    <string name="admin_notice_link">Link (optional)</string>
+    <string name="admin_notice_enabled">Enabled</string>
+    <string name="admin_notice_schedule">Schedule (optional, YYYY-MM-DD HH:MM)</string>
+    <string name="admin_notice_starts_at">Starts at</string>
+    <string name="admin_notice_ends_at">Ends at</string>
+    <string name="admin_notice_target">Target</string>
+    <string name="admin_notice_target_all">Broadcast (everyone)</string>
+    <string name="admin_notice_target_single">One username</string>
+    <string name="admin_notice_target_multi">Several usernames</string>
+    <string name="admin_notice_target_user_hint">Username</string>
+    <string name="admin_notice_target_users_hint">Usernames separated by commas</string>
+    <string name="admin_notice_delete">Delete notice</string>
+    <string name="admin_notice_untitled">(Untitled notice)</string>
+    <string name="admin_notice_target_users">Users: %1$s</string>
+    <string name="admin_notice_target_user">User: %1$s</string>
+    <string name="admin_notice_target_all_short">Broadcast</string>
+    <string name="admin_notice_row_meta">%1$s · %2$s</string>
+    <string name="admin_notice_delete_title">Delete “%1$s”?</string>
+    <string name="admin_notice_delete_message">The notice is removed from the list. This cannot be undone from the app.</string>
+    <string name="admin_notice_error_title">Enter a title in at least one language.</string>
+    <string name="admin_notice_error_body">Enter a body in at least one language.</string>
+    <string name="admin_notice_error_time">Use the format YYYY-MM-DD HH:MM.</string>
+    <string name="admin_notice_error_target">Enter at least one username.</string>
+
+    <!-- Local inbox -->
+    <string name="admin_inbox_title">Inbox</string>
+    <string name="admin_inbox_empty">No management events yet.</string>
+    <string name="admin_inbox_read_all">Mark all as read</string>
+    <string name="admin_inbox_untitled">(Untitled event)</string>
+    <string name="admin_inbox_event_flag">Report</string>
+    <string name="admin_inbox_event_approval">Approval</string>
+    <string name="admin_inbox_event_notice">Notice</string>
+    <string name="admin_inbox_event_test">Test</string>
+    <string name="admin_inbox_event_other">Event</string>
+
+    <!-- Work status and new hub rows -->
+    <string name="manage_work_status_title">Work status</string>
+    <string name="manage_work_status_work">Working</string>
+    <string name="manage_work_status_busy">Busy</string>
+    <string name="manage_work_status_rest">Resting</string>
+    <string name="manage_work_status_dnd">Do not disturb</string>
+    <string name="manage_notices_summary">Publish and schedule notices</string>
+    <string name="manage_inbox_summary">Every management event, including silenced ones</string>
+    <string name="manage_forum_users_summary">Search, suspend and edit forum users</string>
+
+    <!-- Forum flags and discussion context -->
+    <string name="admin_forum_flags_title">Reported posts</string>
+    <string name="admin_forum_flags_empty">No reports to review.</string>
+    <string name="admin_forum_flags_filter">Discussion #%1$s</string>
+    <string name="admin_forum_flags_load_failed">Could not load reports.</string>
+    <string name="admin_forum_flag_reason_spam">Spam</string>
+    <string name="admin_forum_flag_reason_inappropriate">Inappropriate</string>
+    <string name="admin_forum_flag_reason_off_topic">Off topic</string>
+    <string name="admin_forum_flag_reason_other">Other</string>
+    <string name="admin_forum_flag_reason_unknown">Report</string>
+    <string name="admin_forum_flag_actions_title">Reported post</string>
+    <string name="admin_forum_flag_dismiss">Dismiss report</string>
+    <string name="admin_forum_flag_hide_post">Hide post</string>
+    <string name="admin_forum_flag_delete_post">Delete post</string>
+    <string name="admin_forum_flag_open_discussion">Open discussion</string>
+    <string name="admin_forum_flag_delete_message">The post is deleted. This cannot be undone from the app.</string>
+    <string name="admin_forum_flag_dismissed">Report dismissed.</string>
+    <string name="admin_forum_view_flags">View reports</string>
+    <string name="forum_private_discussion">PM</string>
+    <string name="admin_forum_discussion_empty">No posts in this discussion.</string>
+    <string name="admin_forum_post_delete_message">Delete this post? This cannot be undone from the app.</string>
+
+    <!-- Forum users -->
+    <string name="admin_forum_users_title">Forum users</string>
+    <string name="admin_forum_users_search_hint">Search users</string>
+    <string name="admin_forum_users_empty">No users found.</string>
+    <string name="admin_forum_users_load_failed">Could not load users.</string>
+    <string name="admin_forum_users_suspended">Suspended</string>
+    <string name="admin_forum_users_active">Active</string>
+    <string name="admin_forum_users_no_groups">No group</string>
+    <string name="admin_forum_users_suspend">Suspend</string>
+    <string name="admin_forum_users_unsuspend">Unsuspend</string>
+    <string name="admin_forum_users_suspended_done">User suspended.</string>
+    <string name="admin_forum_users_unsuspended">User unsuspended.</string>
+    <string name="admin_forum_users_rename">Change nickname</string>
+    <string name="admin_forum_users_nickname">Nickname</string>
+    <string name="admin_forum_users_nickname_empty">Enter a nickname.</string>
+    <string name="admin_forum_users_groups">User groups</string>
+    <string name="admin_forum_users_delete_title">Delete “%1$s”?</string>
+    <string name="admin_forum_users_delete_message">The account and its posts are removed. This cannot be undone from the app.</string>
+    <string name="admin_forum_users_duration_1d">1 day</string>
+    <string name="admin_forum_users_duration_7d">7 days</string>
+    <string name="admin_forum_users_duration_30d">30 days</string>
+    <string name="admin_forum_users_duration_forever">Permanent</string>
+    <string name="admin_forum_users_reason">Reason (optional)</string>
 </resources>

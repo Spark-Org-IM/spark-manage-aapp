@@ -482,11 +482,11 @@ internal object AdminApi {
      * A personal token goes through Bearer authentication so its live
      * permissions apply; anything else is the legacy session cookie.
      */
-    private data class Credential(val bearer: String?, val cookie: String?)
+    internal data class Credential(val bearer: String?, val cookie: String?)
 
-    private data class HttpResult(val status: Int, val body: JSONObject?)
+    internal data class HttpResult(val status: Int, val body: JSONObject?)
 
-    private fun credential(context: Context): Credential? {
+    internal fun credential(context: Context): Credential? {
         val stored = SessionStore.getToken(context, "home") ?: return null
         if (stored.isBlank()) return null
         val personal = SiteWebLogin.PersonalToken.decode(stored)
@@ -511,7 +511,7 @@ internal object AdminApi {
         return AdminResponse(response.status, response.body)
     }
 
-    private fun get(base: String, path: String, credential: Credential): HttpResult {
+    internal fun get(base: String, path: String, credential: Credential): HttpResult {
         var connection: HttpURLConnection? = null
         return try {
             val active = (URL(base + path).openConnection() as HttpURLConnection).apply {
@@ -532,7 +532,7 @@ internal object AdminApi {
         }
     }
 
-    private fun post(
+    internal fun post(
         base: String,
         path: String,
         payload: JSONObject,
@@ -593,7 +593,7 @@ internal object AdminApi {
     }
 
     /** The site may be reached through a custom or auto-synced home address. */
-    private fun baseUrl(context: Context): String =
+    internal fun baseUrl(context: Context): String =
         HomeUrlRepository.getHomeUrl(context).trimEnd('/')
 
     private fun encode(value: String): String =
