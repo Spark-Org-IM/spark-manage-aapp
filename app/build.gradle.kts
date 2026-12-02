@@ -177,5 +177,11 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.security.crypto)
-    implementation(libs.unifiedpush.connector)
+    // The connector declares the JVM `tink` artifact; Android must use
+    // tink-android instead, or every Tink class is a duplicate of the one
+    // security-crypto already brings in.
+    implementation(libs.unifiedpush.connector) {
+        exclude(group = "com.google.crypto.tink", module = "tink")
+    }
+    implementation(libs.tink.android)
 }
