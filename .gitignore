@@ -10,3 +10,6 @@
 local.properties
 *.apk
 *.aab
+
+# Gradle build output of the app module
+/app/build/
