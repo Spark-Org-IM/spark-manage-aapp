@@ -431,4 +431,18 @@
     <string name="manage_status_summary">节点与实时指标</string>
     <string name="manage_account_summary">登录主页与论坛账号</string>
     <string name="manage_settings_summary">实例地址、语言、主题与日志</string>
+
+    <!-- UnifiedPush -->
+    <string name="settings_push_title">推送通知</string>
+    <string name="settings_push_switch">接收站内通知</string>
+    <string name="settings_push_summary_off">已关闭</string>
+    <string name="settings_push_summary_on">已开启 · %1$s</string>
+    <string name="settings_push_summary_error">注册失败：%1$s</string>
+    <string name="settings_push_no_distributor">请先安装 UnifiedPush 分发器（例如 ntfy）才能接收推送。</string>
+    <string name="settings_push_not_signed_in">请先登录主页站点以完成推送注册。</string>
+    <string name="settings_push_enabled">推送通知已开启。</string>
+    <string name="settings_push_permission_denied">需要通知权限。</string>
+    <string name="push_channel_name">Spark 推送</string>
+    <string name="push_channel_description">通过 UnifiedPush 投递的站内通知。</string>
+    <string name="push_action_open">打开</string>
 </resources>

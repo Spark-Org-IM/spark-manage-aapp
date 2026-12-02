@@ -447,4 +447,18 @@
     <string name="manage_status_summary">Nodes and live metrics</string>
     <string name="manage_account_summary">Sign in to the site and the forum</string>
     <string name="manage_settings_summary">Instance addresses, language, theme and logging</string>
+
+    <!-- UnifiedPush -->
+    <string name="settings_push_title">Push notifications</string>
+    <string name="settings_push_switch">Receive site notices</string>
+    <string name="settings_push_summary_off">Off</string>
+    <string name="settings_push_summary_on">On · %1$s</string>
+    <string name="settings_push_summary_error">Registration failed: %1$s</string>
+    <string name="settings_push_no_distributor">Install a UnifiedPush distributor (for example ntfy) to receive push messages.</string>
+    <string name="settings_push_not_signed_in">Sign in to the home site to finish the registration.</string>
+    <string name="settings_push_enabled">Push notifications enabled.</string>
+    <string name="settings_push_permission_denied">Notification permission is required.</string>
+    <string name="push_channel_name">Spark push</string>
+    <string name="push_channel_description">Site notices delivered through UnifiedPush.</string>
+    <string name="push_action_open">Open</string>
 </resources>

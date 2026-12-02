@@ -1,18 +1,25 @@
 package org.sparkorg.sparkmanage.ui.settings
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import org.sparkorg.sparkmanage.MainActivity
 import org.sparkorg.sparkmanage.R
 import org.sparkorg.sparkmanage.data.AppLanguageManager
+import org.sparkorg.sparkmanage.data.push.PushManager
+import org.sparkorg.sparkmanage.data.push.PushNotifications
+import org.sparkorg.sparkmanage.data.push.PushStore
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.InstanceConfigRepository
 import org.sparkorg.sparkmanage.data.SettingsRepository
@@ -27,6 +34,23 @@ class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
+
+    /** Guards the switch while it is being set programmatically. */
+    private var suppressPushCallback = false
+
+    /** Android 13+ runtime permission, requested the first time push is on. */
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            enablePushNow()
+        } else {
+            setPushSwitch(false)
+            PushStore.setEnabled(requireContext(), false)
+            toast(R.string.settings_push_permission_denied)
+            renderPushSummary()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,12 +74,21 @@ class SettingsFragment : Fragment() {
         setupThemeColorDropdown()
         setupStatusPollDropdown()
         setupLoggingSwitch()
+        setupPushSwitch()
     }
 
     override fun onResume() {
         super.onResume()
         // Returning from the instance page may have changed the addresses.
-        if (_binding != null) renderInstanceSummary()
+        if (_binding != null) {
+            renderInstanceSummary()
+            renderPushSummary()
+            // A sign-in, a distributor change or a network recovery may have
+            // left the hook unsynced; reconciling is cheap and idempotent.
+            if (PushStore.isEnabled(requireContext())) {
+                PushManager.requestSync(requireContext())
+            }
+        }
     }
 
     /** Shows the effective main, status and forum addresses on the single row. */
@@ -75,6 +108,106 @@ class SettingsFragment : Fragment() {
         binding.switchLogging.setOnCheckedChangeListener { _, isChecked ->
             SettingsRepository.setLoggingEnabled(requireContext(), isChecked)
         }
+    }
+
+    /* ── UnifiedPush ──────────────────────────────────────────────────── */
+
+    /** Binds the push switch to the registration state. */
+    private fun setupPushSwitch() {
+        setPushSwitch(PushStore.isEnabled(requireContext()))
+        renderPushSummary()
+        binding.switchPush.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressPushCallback) return@setOnCheckedChangeListener
+            if (isChecked) {
+                requestEnablePush()
+            } else {
+                PushManager.disable(requireContext())
+                renderPushSummary()
+            }
+        }
+    }
+
+    /** Sets the switch without re-entering its listener. */
+    private fun setPushSwitch(checked: Boolean) {
+        if (_binding == null) return
+        suppressPushCallback = true
+        binding.switchPush.isChecked = checked
+        suppressPushCallback = false
+    }
+
+    /** Requests the notification permission (Android 13+) before registering. */
+    private fun requestEnablePush() {
+        val context = requireContext()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !PushNotifications.canPost(context)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        enablePushNow()
+    }
+
+    /** Starts the UnifiedPush registration and reports the outcome once. */
+    private fun enablePushNow() {
+        val context = requireContext()
+        when (PushManager.enable(context, requireActivity())) {
+            PushManager.EnableOutcome.ENABLED -> toast(R.string.settings_push_enabled)
+
+            PushManager.EnableOutcome.PENDING_PICK -> Unit
+
+            PushManager.EnableOutcome.NOT_SIGNED_IN ->
+                toast(R.string.settings_push_not_signed_in)
+
+            PushManager.EnableOutcome.NO_DISTRIBUTOR -> {
+                PushStore.setEnabled(context, false)
+                setPushSwitch(false)
+                toast(R.string.settings_push_no_distributor)
+            }
+        }
+        renderPushSummary()
+    }
+
+    /** Shows the registration state, distributor and last error. */
+    private fun renderPushSummary() {
+        if (_binding == null) return
+        val context = requireContext()
+        if (!PushStore.isEnabled(context)) {
+            binding.textPushSummary.setText(R.string.settings_push_summary_off)
+            return
+        }
+        val error = PushStore.lastError(context)
+        if (!error.isNullOrBlank()) {
+            binding.textPushSummary.text = getString(
+                R.string.settings_push_summary_error, humanPushError(error)
+            )
+            return
+        }
+        val distributor = PushManager.distributors(context).firstOrNull()
+        binding.textPushSummary.text = getString(
+            R.string.settings_push_summary_on,
+            distributor?.let { labelForDistributor(it) }
+                ?: getString(R.string.settings_push_summary_off)
+        )
+    }
+
+    /** Maps the stored machine codes to something a user can act on. */
+    private fun humanPushError(code: String): String = when {
+        code == "not_signed_in" -> getString(R.string.settings_push_not_signed_in)
+        code == "network_error" -> getString(R.string.settings_push_summary_off)
+        else -> code
+    }
+
+    /** The distributor's app label, falling back to its package name. */
+    private fun labelForDistributor(packageName: String): String = try {
+        val pm = requireContext().packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+    } catch (e: Exception) {
+        packageName
+    }
+
+    private fun toast(stringRes: Int) {
+        if (_binding == null) return
+        Toast.makeText(requireContext(), stringRes, Toast.LENGTH_SHORT).show()
     }
 
     /**
