@@ -66,6 +66,16 @@
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminHomeNewsActivity"
             android:exported="false" />
 
+        <!-- User groups (permission bundles; users.manage). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminGroupsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminGroupEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- UnifiedPush: the distributor (ntfy, NextPush, …) calls this
              service with new endpoints, messages and errors. Not exported;
              the connector's action is the only entry point. -->
