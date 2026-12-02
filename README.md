@@ -126,7 +126,7 @@ GitHub Actions（`.github/workflows/android.yml`）：
 
 - [`docs/ADMIN.md`](docs/ADMIN.md)：管理首页结构、权限、主页 / 论坛 / 状态管理设计。
 - [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md)：声明式扩展清单，新增管理页面不必改代码。
-- [`docs/PUSH.md`](docs/PUSH.md)：UnifiedPush 推送规划（服务器变更提醒）。
+- [`docs/PUSH.md`](docs/PUSH.md)：UnifiedPush 推送实现（站内通知）。
 - [`docs/PORTING.md`](docs/PORTING.md)：状态功能从主应用剥离时的接线说明。
 
 ## 许可
