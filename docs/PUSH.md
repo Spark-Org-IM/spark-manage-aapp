@@ -25,6 +25,9 @@
 
 - 网站当前只有「站内通知」会走出站 Webhook；内容/论坛/状态事件还需要在对应保存点调用
   `Notice::dispatchOut()` 或新增事件分发器，本次未做。
+- 出站 Hook 按**精确目标**匹配：广播通知只发给管理员创建的广播 Hook，个人 Hook 只收到
+  发给该账号的定向通知。因此普通成员的手机暂时收不到广播通知；要做广播推送需要在
+  服务端增加批量分发（队列/分批），而不是把广播直接扇出给所有个人 Hook。
 - 出站 Webhook 只允许公网地址（`urlIsPublic`），自建 ntfy 必须能从服务器访问。
 - ntfy 作为分发器时，ntfy 自身也会显示该 topic 的消息；可在 ntfy 里将该订阅静音。
 - UnifiedPush 只转发 body，不转发 `X-Spark-Signature`，因此 App 不做 HMAC 校验，安全性依赖
