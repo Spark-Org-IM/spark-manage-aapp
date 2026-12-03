@@ -74,9 +74,13 @@ MainActivity（管理首页）
   - 链接、启用开关；
   - 定时 `starts_at` / `ends_at`，可留空，格式 `YYYY-MM-DD HH:MM`；
   - 目标：广播（`target=""`）/ 单个用户名（`target`）/ 多个用户名
-    （逗号或空白分隔 → `target_users`）。两者互斥。
-- 兼容：列表缺少 `targetUsers` 时按广播展示；服务端尚未支持多目标时，
-  单目标仍走旧 `target` 字段。
+    （逗号或空白分隔 → `target_users`）。两者互斥；多目标仅新建时可选
+    （服务端按账号各存一条，编辑时隐藏该选项）。
+- 写入契约（0.10.0）：
+  - 发布开关的字段名是 `active`，不是 `enabled`；列表/详情读取两者都兼容。
+  - 列表/详情里的 `target` 是分类（`all` / `user`），用户名在 `targetUsers`；
+    编辑广播通知时不能把 `target=all` 当用户名回填。
+  - 多目标响应带 `targetUsers`；单条定向通知为 `[username]`。
 
 ## 2.2 收件箱与工作状态（已实现）
 
@@ -94,6 +98,20 @@ MainActivity（管理首页）
 - 页面：`AdminInboxActivity` 列表、未读标记、点击按目标跳转
   （举报 → 举报队列，通知 → 通知管理，其它 → 首页）、全部已读。
 - 主页「收件箱」行显示未读数徽标。
+
+## 2.3 用户组（已实现）
+
+- 入口：管理首页 → 用户组；读取需要 `users.manage`，写入仅管理员。
+- 数据层：`data/GroupApi.kt`。
+- 端点：
+  - `GET /api/v2/groups.json`（同时返回权限词表 `permissions`）
+  - `GET /api/v2/groups/{id}.json`
+  - `POST /api/v2/groups/create` / `{id}/save` / `{id}/delete`
+  - `POST /api/v2/groups/{id}/members/add|remove`
+- 权限使用站点 0.9.0 起的四态模型：每个权限一行四选一
+  `1 允许 / 2 需审核 / 3 未授予 / 4 禁止`，写入 `permissionStates`。
+  不能再发旧的扁平 `permissions` 数组，否则「需审核/禁止」会被改成「未授予」。
+- 成员逐个增删，接口返回整个组后直接刷新，不再二次 GET。
 
 ---
 
