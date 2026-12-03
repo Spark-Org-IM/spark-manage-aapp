@@ -113,6 +113,30 @@ MainActivity（管理首页）
   不能再发旧的扁平 `permissions` 数组，否则「需审核/禁止」会被改成「未授予」。
 - 成员逐个增删，接口返回整个组后直接刷新，不再二次 GET。
 
+## 2.4 站点账号（已实现）
+
+- 入口：管理首页 → 用户；读取需要 `users.manage`，角色 / 授权 / 改密 / 删除
+  的写操作仅管理员（服务端与网页面板同一套护栏：不能降级自己、至少保留一名
+  管理员、非管理员不能操作管理员账号）。
+- 数据层：`data/AdminUserApi.kt`，复用 `AdminApi` 的鉴权与 HTTP 管线。
+- 端点：
+  - `GET /api/v2/users.json?limit=&offset=`（`hasMore` / `total` 分页）
+  - `GET /api/v2/users/{username}.json`（本人授权、组授权、最终生效、所属组）
+  - `POST /api/v2/users/create`
+  - `POST /api/v2/users/{username}/password`
+  - `POST /api/v2/users/{username}/role`
+  - `POST /api/v2/users/{username}/delete`
+- 列表 `AdminUsersActivity`：显示名、`@username`、角色与已授予数量、最后登录；
+  滚动到底自动加载下一页；FAB 新建账号（用户名 / 显示名 / 密码 / 角色）。
+- 详情 `AdminUserDetailActivity`：
+  - 角色三选一 `user / guest / admin`；
+  - 权限同样使用四态 `1 允许 / 2 需审核 / 3 未授予 / 4 禁止`，按服务端词表
+    动态生成；写入 `permissionStates`；
+  - 角色不是 `user` 时直接授权置灰（服务端会重置为「未授予」）；
+  - 展示所属组与最终生效权限；改密、删除（二次确认）。
+- 响应里 `group_permission_states` / `effective_permission_states` 也按四态
+  解析；旧的扁平 `permissions` 数组按「列出 = 允许」兼容。
+
 ---
 
 ## 3. 论坛管理（讨论 / 举报 / 用户已实现）

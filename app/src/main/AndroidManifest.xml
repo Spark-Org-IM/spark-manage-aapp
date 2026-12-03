@@ -76,6 +76,16 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Site accounts (users.manage; admin-only writes). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminUsersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminUserDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Notice centre and editor (settings.manage). -->
         <activity
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminNoticesActivity"

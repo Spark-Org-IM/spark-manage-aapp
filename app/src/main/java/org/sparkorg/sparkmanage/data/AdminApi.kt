@@ -423,57 +423,6 @@ internal object AdminApi {
             context
         )
 
-    /* ── reserved: user management (not wired to the UI yet) ──────────── */
-
-    fun listUsers(context: Context): AdminResponse =
-        getAuth("/api/v2/users.json", context)
-
-    fun createUser(
-        context: Context,
-        username: String,
-        password: String,
-        role: String? = null,
-        displayName: String? = null
-    ): AdminResponse {
-        val body = JSONObject().apply {
-            put("username", username)
-            put("password", password)
-            if (!role.isNullOrBlank()) put("role", role)
-            if (!displayName.isNullOrBlank()) put("display_name", displayName)
-        }
-        return postAuth("/api/v2/users/create", body, context)
-    }
-
-    fun changeUserPassword(
-        context: Context,
-        username: String,
-        password: String
-    ): AdminResponse = postAuth(
-        "/api/v2/users/${encode(username)}/password",
-        JSONObject().put("password", password),
-        context
-    )
-
-    fun changeUserRole(
-        context: Context,
-        username: String,
-        role: String,
-        permissions: List<String> = emptyList()
-    ): AdminResponse {
-        val body = JSONObject().apply {
-            put("role", role)
-            put("permissions", JSONArray(permissions))
-        }
-        return postAuth("/api/v2/users/${encode(username)}/role", body, context)
-    }
-
-    fun deleteUser(context: Context, username: String): AdminResponse =
-        postAuth(
-            "/api/v2/users/${encode(username)}/delete",
-            JSONObject(),
-            context
-        )
-
     /* ── HTTP plumbing ────────────────────────────────────────────────── */
 
     /**
