@@ -492,6 +492,10 @@
     <string name="admin_group_admin_only">Only administrators can change groups.</string>
     <string name="admin_group_failed">Failed: %1$s</string>
     <string name="admin_group_network_error">network error</string>
+    <string name="admin_perm_allow">Allow</string>
+    <string name="admin_perm_review">Review</string>
+    <string name="admin_perm_none">Not granted</string>
+    <string name="admin_perm_deny">Deny</string>
 
     <!-- Notice centre -->
     <string name="admin_notices_title">Notices</string>

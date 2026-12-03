@@ -476,6 +476,10 @@
     <string name="admin_group_admin_only">只有管理员可以修改用户组。</string>
     <string name="admin_group_failed">失败：%1$s</string>
     <string name="admin_group_network_error">网络错误</string>
+    <string name="admin_perm_allow">允许</string>
+    <string name="admin_perm_review">需审核</string>
+    <string name="admin_perm_none">未授予</string>
+    <string name="admin_perm_deny">禁止</string>
 
     <!-- 通知管理 -->
     <string name="admin_notices_title">通知管理</string>

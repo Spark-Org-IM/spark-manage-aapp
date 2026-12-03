@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One user group: label/description, the permission checkboxes (built at
-     runtime from the server's vocabulary) and the member list. -->
+<!-- One user group: label/description, the four-state permission selectors
+     (built at runtime from the server's vocabulary) and the member list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

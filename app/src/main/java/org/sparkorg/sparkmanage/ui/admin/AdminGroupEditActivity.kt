@@ -6,9 +6,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -25,8 +26,9 @@ import java.util.concurrent.Executors
 /**
  * Create or edit one user group (permission bundle).
  *
- * The permission checkboxes are built from the vocabulary the site returns, so
- * a grant added on the server shows up without an app update. Member rows are
+ * Each permission gets the site's four-state selector (allow / review / not
+ * granted / deny), built from the vocabulary the server returns, so a grant
+ * added on the server shows up without an app update. Member rows are
  * added/removed one at a time; both endpoints answer the whole group back, so
  * the list refreshes from the response instead of a second GET.
  */
@@ -36,7 +38,11 @@ class AdminGroupEditActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
 
-    private val checkboxes = LinkedHashMap<String, CheckBox>()
+    /** grant id → the four radio buttons that select its state. */
+    private val stateGroups = LinkedHashMap<String, RadioGroup>()
+
+    /** The server's grant vocabulary; stable for the lifetime of the screen. */
+    private var catalog: Map<String, String> = emptyMap()
     private var groupId: Long = 0L
     private var saving = false
 
@@ -98,7 +104,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@post
                 when (result) {
                     is GroupApi.Result.Ok -> renderPermissions(
-                        result.value.permissions, emptyList()
+                        result.value.permissions, emptyMap()
                     )
 
                     is GroupApi.Result.Unauthorized ->
@@ -124,7 +130,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                         binding.textGroupName.text = group.displayName
                         binding.editGroupLabel.setText(group.label)
                         binding.editGroupDescription.setText(group.description)
-                        renderPermissions(result.value.permissions, group.permissions)
+                        renderPermissions(result.value.permissions, group.permissionStates)
                         renderMembers(group)
                     }
 
@@ -149,21 +155,70 @@ class AdminGroupEditActivity : AppCompatActivity() {
 
     /* ── rendering ────────────────────────────────────────────────────── */
 
+    /**
+     * Renders one four-state selector per permission.
+     *
+     * The site returns every grant id, but a missing one defaults to
+     * "not granted" (3) so an older payload still renders sensibly.
+     */
     private fun renderPermissions(
         vocabulary: Map<String, String>,
-        granted: List<String>
+        states: Map<String, Int>
     ) {
+        catalog = vocabulary
         binding.containerPermissions.removeAllViews()
-        checkboxes.clear()
+        stateGroups.clear()
         for ((grant, label) in vocabulary) {
-            val checkBox = CheckBox(this).apply {
-                text = label
-                isChecked = granted.contains(grant)
-                id = View.generateViewId()
+            val block = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                setPadding(0, 8, 0, 8)
             }
-            checkboxes[grant] = checkBox
-            binding.containerPermissions.addView(checkBox)
+            block.addView(TextView(this).apply {
+                text = label
+                textSize = 15f
+            })
+            val group = RadioGroup(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            val current = states[grant] ?: 3
+            val ids = ArrayList<Int>(4)
+            for (state in 1..4) {
+                val button = RadioButton(this).apply {
+                    id = View.generateViewId()
+                    tag = state
+                    text = getString(stateLabel(state))
+                    textSize = 12f
+                }
+                ids.add(button.id)
+                group.addView(button)
+            }
+            // Check after all buttons exist so RadioGroup owns the state.
+            group.check(ids[current - 1])
+            block.addView(group)
+            stateGroups[grant] = group
+            binding.containerPermissions.addView(block)
         }
+    }
+
+    private fun stateLabel(state: Int): Int = when (state) {
+        1 -> R.string.admin_perm_allow
+        2 -> R.string.admin_perm_review
+        4 -> R.string.admin_perm_deny
+        else -> R.string.admin_perm_none
+    }
+
+    /** Selected state per grant; a row with no selection means "not granted". */
+    private fun currentStates(): Map<String, Int> {
+        val states = LinkedHashMap<String, Int>()
+        for ((grant, group) in stateGroups) {
+            val checked = group.findViewById<RadioButton>(group.checkedRadioButtonId)
+            states[grant] = (checked?.tag as? Int) ?: 3
+        }
+        return states
     }
 
     private fun renderMembers(group: GroupApi.Group) {
@@ -208,7 +263,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
         if (saving) return
         val label = binding.editGroupLabel.text.toString().trim()
         val description = binding.editGroupDescription.text.toString().trim()
-        val permissions = checkboxes.filterValues { it.isChecked }.keys.toList()
+        val states = currentStates()
 
         if (groupId <= 0L) {
             val name = binding.editGroupName.text.toString().trim()
@@ -218,7 +273,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
             }
             busy(true)
             executor.execute {
-                val result = GroupApi.create(this, name, label, description, permissions)
+                val result = GroupApi.create(this, name, label, description, states)
                 handler.post {
                     if (isFinishing || isDestroyed) return@post
                     busy(false)
@@ -235,13 +290,13 @@ class AdminGroupEditActivity : AppCompatActivity() {
 
         busy(true)
         executor.execute {
-            val result = GroupApi.save(this, groupId, label, description, permissions)
+            val result = GroupApi.save(this, groupId, label, description, states)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 busy(false)
                 if (result is GroupApi.Result.Ok) {
                     toast(R.string.admin_group_saved)
-                    renderPermissions(currentCatalog(), result.value.permissions)
+                    renderPermissions(catalog, result.value.permissionStates)
                     renderMembers(result.value)
                 } else {
                     report(result)
@@ -249,10 +304,6 @@ class AdminGroupEditActivity : AppCompatActivity() {
             }
         }
     }
-
-    /** The catalogue does not change mid-screen; reuse what is on disk. */
-    private fun currentCatalog(): Map<String, String> =
-        checkboxes.mapValues { it.value.text.toString() }
 
     private fun addMember() {
         val username = binding.editMemberUsername.text.toString().trim()

@@ -12,7 +12,12 @@ import java.net.URL
  *   list:   GET  /api/v2/groups.json            → {groups, permissions}
  *   one:    GET  /api/v2/groups/{id}.json       → {group, permissions}
  *   create: POST /api/v2/groups/create
- *   save:   POST /api/v2/groups/{id}/save       (label/description/permissions)
+ *   save:   POST /api/v2/groups/{id}/save       (label/description/permissionStates)
+ *
+ * Permission editing uses the four-state model introduced in site 0.9.0:
+ * `{grantId: 1 allow / 2 review / 3 not granted / 4 deny}`. Sending the old
+ * flat `permissions` list would downgrade every "review"/"deny" state to
+ * "not granted", so writes always send `permissionStates`.
  *   delete: POST /api/v2/groups/{id}/delete
  *   member: POST /api/v2/groups/{id}/members/add|remove  {username}
  *
@@ -36,12 +41,20 @@ internal object GroupApi {
         val role: String
     )
 
-    /** One permission bundle. [members] is null in the list endpoint. */
+    /**
+     * One permission bundle. [members] is null in the list endpoint.
+     *
+     * [permissionStates] is the four-state model the site adopted in 0.9.0:
+     * every permission id maps to 1 allow / 2 needs review / 3 not granted /
+     * 4 deny. [permissions] is the legacy "listed = allowed" view kept for
+     * older servers and for the list summary.
+     */
     data class Group(
         val id: Long,
         val name: String,
         val label: String,
         val description: String,
+        val permissionStates: Map<String, Int>,
         val permissions: List<String>,
         val memberCount: Int,
         val members: List<Member>?
@@ -50,7 +63,7 @@ internal object GroupApi {
         val displayName: String get() = label.ifBlank { name }
     }
 
-    /** The whole list plus the grant vocabulary used by the checkboxes. */
+    /** The whole list plus the grant vocabulary used by the four-state selectors. */
     data class Page(
         val groups: List<Group>,
         /** grant id → human label, e.g. `news.edit` → `新闻 增/改/删`. */
@@ -100,14 +113,14 @@ internal object GroupApi {
         name: String,
         label: String,
         description: String,
-        permissions: List<String>
+        permissionStates: Map<String, Int>
     ): Result<Group> {
         val credential = credential(context) ?: return Result.Unauthorized
         val payload = JSONObject().apply {
             put("name", name)
             put("label", label)
             put("description", description)
-            put("permissions", JSONArray(permissions))
+            put("permissionStates", statesJson(permissionStates))
         }
         return groupResponse(
             request(context, "POST", "/api/v2/groups/create", payload, credential)
@@ -119,18 +132,26 @@ internal object GroupApi {
         id: Long,
         label: String,
         description: String,
-        permissions: List<String>
+        permissionStates: Map<String, Int>
     ): Result<Group> {
         val credential = credential(context) ?: return Result.Unauthorized
         val payload = JSONObject().apply {
             put("label", label)
             put("description", description)
-            put("permissions", JSONArray(permissions))
+            put("permissionStates", statesJson(permissionStates))
         }
         return groupResponse(
             request(context, "POST", "/api/v2/groups/$id/save", payload, credential)
         )
     }
+
+    /** `{grantId: 1..4}` — only valid states are sent. */
+    private fun statesJson(states: Map<String, Int>): JSONObject =
+        JSONObject().apply {
+            states.forEach { (id, state) ->
+                if (state in 1..4) put(id, state)
+            }
+        }
 
     fun delete(context: Context, id: Long): Result<Unit> {
         val credential = credential(context) ?: return Result.Unauthorized
@@ -171,12 +192,24 @@ internal object GroupApi {
     }
 
     private fun parseGroup(json: JSONObject): Group {
+        val states = LinkedHashMap<String, Int>()
+        val stateObject = json.optJSONObject("permissionStates")
+        if (stateObject != null) {
+            val keys = stateObject.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = stateObject.optInt(key, 3)
+                states[key] = if (value in 1..4) value else 3
+            }
+        }
         val permissionArray = json.optJSONArray("permissions")
         val permissions = ArrayList<String>()
         if (permissionArray != null) {
             for (i in 0 until permissionArray.length()) {
                 permissionArray.optString(i).takeIf { it.isNotBlank() }?.let {
                     permissions.add(it)
+                    // Old servers only list granted ids; treat them as allow.
+                    if (!states.containsKey(it)) states[it] = 1
                 }
             }
         }
@@ -201,6 +234,7 @@ internal object GroupApi {
             name = json.optString("name"),
             label = json.optString("label"),
             description = json.optString("description"),
+            permissionStates = states,
             permissions = permissions,
             memberCount = json.optInt("memberCount", members?.size ?: 0),
             members = members
