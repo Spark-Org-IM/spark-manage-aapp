@@ -319,6 +319,7 @@ AdminForumUsersActivity
 
 - 主页内容：`news.edit` / `contact.edit` / `platform.edit`，或 `role == admin`；
 - 通知管理：`settings.manage`，或 `role == admin`；无权限时首页入口隐藏；
+- 用户组 / 用户：`users.manage`，或 `role == admin`；无权限时首页入口隐藏，写入仅管理员；
 - 收件箱 / 工作状态：本地功能，无权限限制；
 - 论坛管理 / 举报 / 用户：论坛令牌 + Flarum 返回的 `can*`；论坛用户入口需要论坛已登录；
 - 服务器状态：游客可见公开节点，状态账号登录后可见隐藏节点；
