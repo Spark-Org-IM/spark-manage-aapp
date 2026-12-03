@@ -54,13 +54,16 @@ internal class AdminNoticeAdapter(
             }
 
             val target = when {
-                notice.targetUsers.isNotEmpty() ->
+                notice.targetUsers.size > 1 ->
                     context.getString(
                         R.string.admin_notice_target_users,
                         notice.targetUsers.joinToString(", ")
                     )
-                notice.target.isNotBlank() ->
-                    context.getString(R.string.admin_notice_target_user, notice.target)
+                notice.targetUsername.isNotBlank() ->
+                    context.getString(
+                        R.string.admin_notice_target_user,
+                        notice.targetUsername
+                    )
                 else -> context.getString(R.string.admin_notice_target_all_short)
             }
             binding.textAdminEntrySlug.text = context.getString(

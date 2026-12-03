@@ -61,6 +61,10 @@ class AdminNoticeEditActivity : AppCompatActivity() {
         binding.buttonNoticeDelete.setOnClickListener { confirmDelete() }
 
         if (noticeId > 0L) {
+            // A multi-target notice is stored as one row per account; the
+            // server only accepts `target_users` on create. Hide the option
+            // here instead of letting a save fail with 400.
+            binding.radioTargetMulti.visibility = View.GONE
             load()
         } else {
             renderTargetFields()
@@ -121,14 +125,9 @@ class AdminNoticeEditActivity : AppCompatActivity() {
                 binding.editNoticeTargetUsers.setText(users.joinToString(", "))
             }
 
-            users.size == 1 -> {
+            notice.targetUsername.isNotBlank() -> {
                 binding.radioTargetSingle.isChecked = true
-                binding.editNoticeTargetUser.setText(users.first())
-            }
-
-            notice.target.isNotBlank() -> {
-                binding.radioTargetSingle.isChecked = true
-                binding.editNoticeTargetUser.setText(notice.target)
+                binding.editNoticeTargetUser.setText(notice.targetUsername)
             }
 
             else -> binding.radioTargetAll.isChecked = true

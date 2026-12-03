@@ -44,9 +44,22 @@ internal object NoticeAdminApi {
         val title: String get() = titleZh.ifBlank { titleEn }
         val body: String get() = bodyZh.ifBlank { bodyEn }
 
+        /**
+         * Username this row is addressed to; empty for a broadcast.
+         *
+         * The 0.10.0 server keeps the audience *category* in `target`
+         * (`all` / `user`) and the actual name in `targetUsers`; older builds
+         * put the name directly in `target`. Both shapes are accepted, but
+         * `all` / `user` are never treated as usernames.
+         */
+        val targetUsername: String
+            get() = targetUsers.firstOrNull()
+                ?: target.takeIf { it.isNotBlank() && it != "all" && it != "user" }
+                    .orEmpty()
+
         /** True when this notice is not directed at a single account. */
         val isBroadcast: Boolean
-            get() = target.isBlank() && targetUsers.isEmpty()
+            get() = targetUsername.isEmpty()
     }
 
     sealed class Result<out T> {
@@ -120,7 +133,11 @@ internal object NoticeAdminApi {
             put("body", languageMap(bodyZh, bodyEn))
             put("level", level)
             put("link", link)
-            put("enabled", enabled)
+            // The API names the publish flag `active` (the admin panel sends
+            // the same key). Sending `enabled` is silently ignored and makes
+            // every new notice a draft, so never send it on writes; parsing
+            // still accepts `enabled` from older/other payloads.
+            put("active", enabled)
             put("starts_at", startsAt)
             put("ends_at", endsAt)
             put("target", target)
