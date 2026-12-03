@@ -260,7 +260,11 @@ internal object AdminUserApi {
         return out
     }
 
-    /** Four-state map; a legacy `permissions` list is read as "listed = allow". */
+    /**
+     * Four-state map. The legacy flat `permissions` list is only consulted for
+     * the direct `permissionStates` map ("listed = allow"); group and effective
+     * maps must not inherit the direct list when the server omits a key.
+     */
     private fun statesOf(
         obj: JSONObject,
         key: String = "permissionStates"
@@ -275,11 +279,13 @@ internal object AdminUserApi {
                 out[id] = if (value in 1..4) value else 3
             }
         }
-        val legacy = obj.optJSONArray("permissions")
-        if (legacy != null) {
-            for (i in 0 until legacy.length()) {
-                val id = legacy.optString(i)
-                if (id.isNotBlank() && !out.containsKey(id)) out[id] = 1
+        if (key == "permissionStates") {
+            val legacy = obj.optJSONArray("permissions")
+            if (legacy != null) {
+                for (i in 0 until legacy.length()) {
+                    val id = legacy.optString(i)
+                    if (id.isNotBlank() && !out.containsKey(id)) out[id] = 1
+                }
             }
         }
         return out

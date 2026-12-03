@@ -2,7 +2,7 @@
 
 > 更新时间：2026-12-02  
 > 仓库：`spark-manage-aapp`（`main` 应用为 `spark-androidapp`）  
-> 状态：主页内容、通知管理、收件箱、论坛举报 / 讨论 / 用户、服务器状态均已迁入本应用；`MainActivity` 是管理首页。
+> 状态：主页内容、通知管理、收件箱与工作状态、用户组、站点账号、论坛举报 / 讨论 / 用户、服务器状态均已迁入本应用；`MainActivity` 是管理首页。
 
 ---
 
@@ -19,6 +19,8 @@ MainActivity（管理首页）
   │                 ├─ AdminForumFlagsActivity（举报队列）
   │                 ├─ AdminForumDiscussionActivity（讨论上下文）
   │                 └─ AdminForumUsersActivity（用户搜索 / 禁言 / 分组 / 删除）
+  ├─ 用户组     → AdminGroupsActivity（权限包 / 成员 / 四态授权）
+  ├─ 用户       → AdminUsersActivity（站点账号 / 角色 / 四态授权 / 改密 / 删除）
   ├─ 服务器状态 → StatusActivity（Komari 节点列表 / 详情）
   ├─ 账号       → AccountActivity（主页 / 状态 / 论坛三个独立登录）
   └─ 设置       → SettingsActivity（实例地址 / 语言 / 主题 / 状态刷新 / 日志 / 推送）
@@ -332,7 +334,6 @@ AdminForumUsersActivity
 2. 标签管理（新增 / 改名 / 颜色 / 排序 / 隐藏）。
 3. 举报队列的服务端稳定过滤（当前按讨论过滤为客户端筛选已加载页）。
 4. 服务端投递队列与广播扇出（`needch.md` §2）完成后，普通账号的个人 Hook 才能收到广播。
-5. 主页用户管理 Tab（`AdminApi` 已预留接口）。
 
 新增管理页面的方式见 [EXTENSIONS.md](EXTENSIONS.md)：
 接口优先用声明式清单描述，避免每加一个功能就重构一次界面。
