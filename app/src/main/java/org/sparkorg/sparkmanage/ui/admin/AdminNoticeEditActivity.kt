@@ -108,8 +108,8 @@ class AdminNoticeEditActivity : AppCompatActivity() {
         binding.editNoticeBodyEn.setText(notice.bodyEn)
         binding.editNoticeLink.setText(notice.link)
         binding.switchNoticeEnabled.isChecked = notice.enabled
-        binding.editNoticeStarts.setText(notice.startsAt)
-        binding.editNoticeEnds.setText(notice.endsAt)
+        binding.editNoticeStarts.setText(notice.startsAt.take(16))
+        binding.editNoticeEnds.setText(notice.endsAt.take(16))
 
         when (notice.level) {
             "success" -> binding.radioNoticeSuccess.isChecked = true
@@ -306,7 +306,7 @@ class AdminNoticeEditActivity : AppCompatActivity() {
         const val EXTRA_NOTICE_ID = "notice_id"
 
         private val SCHEDULE_PATTERN =
-            Regex("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$")
+            Regex("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}(:\\d{2})?$")
 
         fun intent(context: Context, noticeId: Long): Intent =
             Intent(context, AdminNoticeEditActivity::class.java)
