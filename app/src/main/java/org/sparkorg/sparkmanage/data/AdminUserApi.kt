@@ -34,6 +34,8 @@ internal object AdminUserApi {
 
     /** One row of the user list. [permissionStates] is the direct grant map. */
     data class UserSummary(
+        /** Database id; the contact form's account picker needs it. */
+        val id: Long,
         val username: String,
         val displayName: String,
         val role: String,
@@ -207,6 +209,7 @@ internal object AdminUserApi {
     /* ── parsing ──────────────────────────────────────────────────────── */
 
     private fun parseSummary(obj: JSONObject): UserSummary = UserSummary(
+        id = obj.optLong("id", 0L),
         username = obj.optString("username"),
         displayName = obj.optString("display_name").ifBlank { obj.optString("username") },
         role = obj.optString("role").ifBlank { "user" },

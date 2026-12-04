@@ -55,6 +55,12 @@ MainActivity（管理首页）
 - 页面：`AdminActivity`，按权限动态生成新闻 / 联系人 / 开放平台 Tab。
 - 编辑：`AdminEditActivity`，语言列表来自 `/api/v2/site.json` 的 `languages`，保存基于 `history.json` 的原始 payload。
 - 首页置顶：新闻 Tab 溢出菜单进入 `AdminHomeNewsActivity`。
+- 联系人「账号为主」（2026-12-03 网页改版）：
+  - 编辑器把「关联账号」放在最前，显示 `id · 昵称`，可「选择 / 清除」；
+  - 候选来自 `GET /api/v2/users.json`，需要 `users.manage`；当前用户 API 还不返回
+    数字 `id`（见 `~/Reslove/needch.md`），拿不到 id 时退化为手填数字 ID；
+  - 显示名改为可选，留空由服务端回退到关联账号昵称；
+  - 保存时把 `userId` 写回原始 payload，未关联则删除该键；服务端会再次校验 id。
 - 不改动现有行为。
 
 ## 2.1 通知管理（已实现）

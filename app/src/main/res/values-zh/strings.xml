@@ -367,6 +367,15 @@
     <string name="admin_field_desc">正文</string>
     <string name="admin_field_description">简介</string>
     <string name="admin_field_name">名称</string>
+    <string name="admin_contact_name">显示名</string>
+    <string name="admin_contact_name_hint">可选；留空则使用关联账号的昵称</string>
+    <string name="admin_contact_user">关联账号（可选）</string>
+    <string name="admin_contact_user_none">不关联</string>
+    <string name="admin_contact_user_id">ID %1$d</string>
+    <string name="admin_contact_user_choose">选择</string>
+    <string name="admin_contact_user_clear">清除</string>
+    <string name="admin_contact_user_hint">账号 ID；留空表示不关联</string>
+    <string name="admin_contact_user_manual">当前账号无法列出站点用户，请手动输入数字 ID。</string>
     <string name="admin_field_button">按钮文案</string>
     <string name="admin_field_url">链接地址</string>
     <string name="admin_field_date_accuracy">日期精度</string>

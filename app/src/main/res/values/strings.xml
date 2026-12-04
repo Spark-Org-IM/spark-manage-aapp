@@ -383,6 +383,15 @@
     <string name="admin_field_desc">Body</string>
     <string name="admin_field_description">Description</string>
     <string name="admin_field_name">Name</string>
+    <string name="admin_contact_name">Display name</string>
+    <string name="admin_contact_name_hint">Optional; blank uses the linked account\'s nickname</string>
+    <string name="admin_contact_user">Linked account (optional)</string>
+    <string name="admin_contact_user_none">Not linked</string>
+    <string name="admin_contact_user_id">ID %1$d</string>
+    <string name="admin_contact_user_choose">Choose</string>
+    <string name="admin_contact_user_clear">Clear</string>
+    <string name="admin_contact_user_hint">Account id; blank = no link</string>
+    <string name="admin_contact_user_manual">This account cannot list site accounts, so enter the numeric id.</string>
     <string name="admin_field_button">Button label</string>
     <string name="admin_field_url">URL</string>
     <string name="admin_field_date_accuracy">Date precision</string>

@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -22,6 +23,7 @@ import org.json.JSONObject
 import org.sparkorg.sparkmanage.R
 import org.sparkorg.sparkmanage.data.AdminApi
 import org.sparkorg.sparkmanage.data.AdminRawResult
+import org.sparkorg.sparkmanage.data.AdminUserApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
@@ -99,6 +101,11 @@ class AdminEditActivity : AppCompatActivity() {
     private var imagesInput: EditText? = null
 
     private var nameInput: EditText? = null
+    /** Account picker for contacts: current id, label and the loaded candidates. */
+    private var contactUserId: Int = 0
+    private var contactUserLabel: String = ""
+    private var contactUserValue: TextView? = null
+    private var contactUsers: List<AdminUserApi.UserSummary>? = null
     private var telInput: EditText? = null
     private var emailInput: EditText? = null
     private var homepageInput: EditText? = null
@@ -414,8 +421,11 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun buildContactFields() {
-        addLabel(getString(R.string.admin_field_name))
+        addContactUserRow()
+
+        addLabel(getString(R.string.admin_contact_name))
         nameInput = createInput(raw.optString("name"), multiline = false, numeric = false)
+        nameInput!!.hint = getString(R.string.admin_contact_name_hint)
         addToForm(nameInput!!, topMarginDp = 4)
 
         addLabel(getString(R.string.admin_field_priority))
@@ -449,6 +459,140 @@ class AdminEditActivity : AppCompatActivity() {
             numeric = false
         )
         addToForm(pgpKeyInput!!, topMarginDp = 4)
+    }
+
+    /**
+     * "账号为主" (2026-12-03 web update): a contact may be linked to a site
+     * account; the public card then shows that account's avatar and nickname
+     * and a blank display name inherits the nickname.
+     *
+     * The numeric id is the only stable key the save endpoint accepts. The
+     * site's user API does not return ids yet (see `~/Reslove/needch.md`), so
+     * the picker only appears when the rows carry one; otherwise the operator
+     * can type the id, and the server still validates it.
+     */
+    private fun addContactUserRow() {
+        contactUserId = raw.optInt("userId", 0)
+        contactUserLabel = ""
+        addLabel(getString(R.string.admin_contact_user))
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        contactUserValue = TextView(this).apply {
+            textSize = 15f
+            text = contactUserText()
+        }
+        row.addView(
+            contactUserValue!!,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        row.addView(Button(this).apply {
+            text = getString(R.string.admin_contact_user_choose)
+            setOnClickListener { chooseContactUser() }
+        })
+        row.addView(Button(this).apply {
+            text = getString(R.string.admin_contact_user_clear)
+            setOnClickListener {
+                contactUserId = 0
+                contactUserLabel = ""
+                contactUserValue?.text = contactUserText()
+            }
+        })
+        addToForm(row, topMarginDp = 4)
+        prefetchContactUsers()
+    }
+
+    private fun contactUserText(): String = when {
+        contactUserId <= 0 -> getString(R.string.admin_contact_user_none)
+        contactUserLabel.isNotBlank() -> "$contactUserId · $contactUserLabel"
+        else -> getString(R.string.admin_contact_user_id, contactUserId)
+    }
+
+    /** Loads all site accounts once so the picker and labels can resolve ids. */
+    private fun prefetchContactUsers() {
+        executor.execute {
+            val users = loadContactUsers()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                contactUsers = users
+                val found = users?.firstOrNull { it.id == contactUserId.toLong() }
+                if (found != null) {
+                    contactUserLabel = found.displayName
+                    contactUserValue?.text = contactUserText()
+                }
+            }
+        }
+    }
+
+    /** Pages through `/api/v2/users.json`; null when the first call fails. */
+    private fun loadContactUsers(): List<AdminUserApi.UserSummary>? {
+        val out = ArrayList<AdminUserApi.UserSummary>()
+        var offset = 0
+        var pages = 0
+        while (pages < 20) {
+            when (val result = AdminUserApi.list(applicationContext, AdminUserApi.PAGE_SIZE, offset)) {
+                is AdminUserApi.Result.Ok -> {
+                    out.addAll(result.value.users)
+                    if (!result.value.hasMore || result.value.users.isEmpty()) return out
+                    offset += result.value.users.size
+                }
+                else -> return if (out.isEmpty()) null else out
+            }
+            pages++
+        }
+        return out
+    }
+
+    private fun chooseContactUser() {
+        val users = contactUsers
+        if (users == null || users.isEmpty() || users.any { it.id <= 0L }) {
+            showContactUserIdDialog()
+            return
+        }
+        val labels = ArrayList<String>(users.size + 1)
+        labels.add(getString(R.string.admin_contact_user_none))
+        var selected = 0
+        users.forEachIndexed { index, user ->
+            labels.add("${user.id} · ${user.displayName} (@${user.username})")
+            if (user.id == contactUserId.toLong()) selected = index + 1
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                if (index == 0) {
+                    contactUserId = 0
+                    contactUserLabel = ""
+                } else {
+                    val user = users[index - 1]
+                    contactUserId = user.id.toInt()
+                    contactUserLabel = user.displayName
+                }
+                contactUserValue?.text = contactUserText()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /** Fallback when ids are unavailable: type the numeric account id. */
+    private fun showContactUserIdDialog() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.admin_contact_user_hint)
+            setText(contactUserId.takeIf { it > 0 }?.toString().orEmpty())
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setMessage(R.string.admin_contact_user_manual)
+            .setView(input)
+            .setPositiveButton(R.string.admin_save) { _, _ ->
+                contactUserId = input.text?.toString()?.trim()?.toIntOrNull() ?: 0
+                contactUserLabel = ""
+                contactUserValue?.text = contactUserText()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun buildPlatformFields() {
@@ -614,6 +758,7 @@ class AdminEditActivity : AppCompatActivity() {
                 imagesInput?.let { raw.put("images", parseImages(it.text?.toString().orEmpty())) }
             }
             ContentKind.CONTACT -> {
+                if (contactUserId > 0) raw.put("userId", contactUserId) else raw.remove("userId")
                 nameInput?.let { raw.put("name", it.text?.toString()?.trim().orEmpty()) }
                 telInput?.let { raw.put("tel", parseLines(it.text)) }
                 emailInput?.let { raw.put("email", parseLines(it.text)) }
@@ -811,17 +956,9 @@ class AdminEditActivity : AppCompatActivity() {
             return false
         }
 
-        if (kind == ContentKind.CONTACT) {
-            val name = nameInput?.text?.toString()?.trim().orEmpty()
-            if (name.isEmpty()) {
-                nameInput?.let {
-                    it.error = getString(R.string.admin_error_name)
-                    it.requestFocus()
-                }
-                return false
-            }
-            return true
-        }
+        // Contacts may leave the display name blank: the site then reuses the
+        // linked account's nickname (web "账号为主" form, 2026-12-03).
+        if (kind == ContentKind.CONTACT) return true
 
         // News and platform need their primary i18n field in the site's
         // default language; other languages may be left empty.
