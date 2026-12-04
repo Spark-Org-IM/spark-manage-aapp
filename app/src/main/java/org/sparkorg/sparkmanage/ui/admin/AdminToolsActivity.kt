@@ -91,11 +91,11 @@ class AdminToolsActivity : AppCompatActivity() {
             val canSettings = profile?.hasPermission("settings.manage") == true
             handler.post {
                 if (isFinishing || isDestroyed) return@post
-                binding.rowToolHistory.visibility = visible(canHistory)
-                binding.rowToolTokens.visibility = visible(canTokens)
-                binding.rowToolOauth.visibility = visible(canTokens)
-                binding.rowToolWebhooks.visibility = visible(canSettings)
-                binding.rowToolSettings.visibility = visible(canSettings)
+                binding.rowToolHistory.root.visibility = visible(canHistory)
+                binding.rowToolTokens.root.visibility = visible(canTokens)
+                binding.rowToolOauth.root.visibility = visible(canTokens)
+                binding.rowToolWebhooks.root.visibility = visible(canSettings)
+                binding.rowToolSettings.root.visibility = visible(canSettings)
             }
         }
     }
