@@ -376,6 +376,11 @@
     <string name="admin_contact_user_clear">清除</string>
     <string name="admin_contact_user_hint">账号 ID；留空表示不关联</string>
     <string name="admin_contact_user_manual">当前账号无法列出站点用户，请手动输入数字 ID。</string>
+    <string name="admin_contact_user_search_hint">搜索用户名或昵称</string>
+    <string name="admin_contact_user_search_action">搜索</string>
+    <string name="admin_contact_user_manual_action">手动输入 ID</string>
+    <string name="admin_contact_user_search_empty">没有匹配的账号。</string>
+    <string name="admin_contact_user_search_failed">搜索账号失败。</string>
     <string name="admin_field_button">按钮文案</string>
     <string name="admin_field_url">链接地址</string>
     <string name="admin_field_date_accuracy">日期精度</string>

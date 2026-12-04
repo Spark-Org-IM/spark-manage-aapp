@@ -547,10 +547,20 @@ class AdminEditActivity : AppCompatActivity() {
 
     private fun chooseContactUser() {
         val users = contactUsers
-        if (users == null || users.isEmpty() || users.any { it.id <= 0L }) {
-            showContactUserIdDialog()
+        if (users != null && users.isNotEmpty() && users.none { it.id <= 0L }) {
+            showContactUserList(users)
             return
         }
+        if (users == null) {
+            // The full list needs `users.manage`; content editors may not have
+            // it. Fall back to the login-only search endpoint (0.10.2 adds id).
+            showContactUserSearchDialog()
+            return
+        }
+        showContactUserIdDialog()
+    }
+
+    private fun showContactUserList(users: List<AdminUserApi.UserSummary>) {
         val labels = ArrayList<String>(users.size + 1)
         labels.add(getString(R.string.admin_contact_user_none))
         var selected = 0
@@ -568,6 +578,90 @@ class AdminEditActivity : AppCompatActivity() {
                     val user = users[index - 1]
                     contactUserId = user.id.toInt()
                     contactUserLabel = user.displayName
+                }
+                contactUserValue?.text = contactUserText()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /** Search-as-you-type picker for editors without `users.manage`. */
+    private fun showContactUserSearchDialog() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT
+            hint = getString(R.string.admin_contact_user_search_hint)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setView(input)
+            .setPositiveButton(R.string.admin_contact_user_search_action, null)
+            .setNeutralButton(R.string.admin_contact_user_manual_action) { _, _ ->
+                showContactUserIdDialog()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            button.setOnClickListener {
+                val query = input.text?.toString()?.trim().orEmpty()
+                if (query.isEmpty()) {
+                    input.error = getString(R.string.admin_contact_user_search_hint)
+                    return@setOnClickListener
+                }
+                button.isEnabled = false
+                executor.execute {
+                    val result = AdminUserApi.search(
+                        applicationContext,
+                        currentLanguage.ifBlank { defaultLanguage },
+                        query
+                    )
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        button.isEnabled = true
+                        when (result) {
+                            is AdminUserApi.Result.Ok -> {
+                                if (result.value.isEmpty()) {
+                                    Toast.makeText(
+                                        this,
+                                        R.string.admin_contact_user_search_empty,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    dialog.dismiss()
+                                    showContactUserSearchResults(result.value)
+                                }
+                            }
+                            else -> Toast.makeText(
+                                this,
+                                R.string.admin_contact_user_search_failed,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showContactUserSearchResults(hits: List<AdminUserApi.UserSearchHit>) {
+        val labels = ArrayList<String>(hits.size + 1)
+        labels.add(getString(R.string.admin_contact_user_none))
+        var selected = 0
+        hits.forEachIndexed { index, hit ->
+            labels.add(hit.label)
+            if (hit.id == contactUserId.toLong()) selected = index + 1
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                if (index == 0) {
+                    contactUserId = 0
+                    contactUserLabel = ""
+                } else {
+                    val hit = hits[index - 1]
+                    contactUserId = hit.id.toInt()
+                    contactUserLabel = hit.displayName
                 }
                 contactUserValue?.text = contactUserText()
                 dialog.dismiss()

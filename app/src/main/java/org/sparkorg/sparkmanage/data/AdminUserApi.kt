@@ -72,6 +72,15 @@ internal object AdminUserApi {
         val lastSeenAt: String?
     )
 
+    /** One row of the login-only user search (no `users.manage` needed). */
+    data class UserSearchHit(
+        val id: Long,
+        val username: String,
+        val displayName: String
+    ) {
+        val label: String get() = "$id · $displayName (@$username)"
+    }
+
     /** One page of users plus the flag the list uses to load the next page. */
     data class Page(val users: List<UserSummary>, val hasMore: Boolean, val total: Int)
 
@@ -111,6 +120,41 @@ internal object AdminUserApi {
                 total = body.optInt("total", users.size)
             )
         )
+    }
+
+    /**
+     * GET /api/v2/{lang}/user-search.json?q=
+     *
+     * Login-only (session or personal token) unlike [list]: content editors
+     * may hold `contact.edit` without `users.manage`, and the contact form's
+     * account picker must still work for them. Rows are visibility-gated by
+     * the site (`visibility.searchable`) and carry the numeric id since
+     * 0.10.2.
+     */
+    fun search(context: Context, language: String, query: String): Result<List<UserSearchHit>> {
+        val credential = AdminApi.credential(context) ?: return Result.Unauthorized
+        val path = "/api/v2/${encode(language)}/user-search.json" +
+            "?q=${encode(query)}&limit=$PAGE_SIZE&offset=0"
+        val response = AdminApi.get(AdminApi.baseUrl(context), path, credential)
+        if (!response.isSuccess) return failure(response)
+        val body = response.body ?: return Result.Failed(response.status, null)
+        val array = body.optJSONArray("users") ?: JSONArray()
+        val hits = ArrayList<UserSearchHit>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            val id = item.optLong("id", 0L)
+            if (id <= 0L) continue
+            hits.add(
+                UserSearchHit(
+                    id = id,
+                    username = item.optString("username"),
+                    displayName = item.optString("fullName").ifBlank {
+                        item.optString("username")
+                    }
+                )
+            )
+        }
+        return Result.Ok(hits)
     }
 
     fun detail(context: Context, username: String): Result<Detail> {

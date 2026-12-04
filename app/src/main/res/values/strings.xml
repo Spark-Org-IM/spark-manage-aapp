@@ -392,6 +392,11 @@
     <string name="admin_contact_user_clear">Clear</string>
     <string name="admin_contact_user_hint">Account id; blank = no link</string>
     <string name="admin_contact_user_manual">This account cannot list site accounts, so enter the numeric id.</string>
+    <string name="admin_contact_user_search_hint">Search by username or display name</string>
+    <string name="admin_contact_user_search_action">Search</string>
+    <string name="admin_contact_user_manual_action">Enter ID</string>
+    <string name="admin_contact_user_search_empty">No matching account.</string>
+    <string name="admin_contact_user_search_failed">Could not search accounts.</string>
     <string name="admin_field_button">Button label</string>
     <string name="admin_field_url">URL</string>
     <string name="admin_field_date_accuracy">Date precision</string>
