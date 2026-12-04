@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_title">站点工具</string>
+    <string name="tools_summary">仪表盘、历史、搜索、设置、令牌、OAuth 与 Webhook。</string>
+
+    <string name="tools_status_title">仪表盘与自检</string>
+    <string name="tools_status_summary">内容计数、Doctor 自检与今日日志尾部</string>
+
+    <string name="tools_search_title">全局搜索</string>
+    <string name="tools_search_summary">搜索新闻、联系人、开放平台、用户与历史</string>
+
+    <string name="tools_history_title">历史与回滚</string>
+    <string name="tools_history_summary">浏览 data_ops，恢复单条或重置到某个时间点</string>
+
+    <string name="tools_tokens_title">API 令牌</string>
+    <string name="tools_tokens_summary">查看、创建与撤销服务令牌</string>
+
+    <string name="tools_oauth_title">OAuth 客户端</string>
+    <string name="tools_oauth_summary">注册客户端并管理回调地址</string>
+
+    <string name="tools_webhooks_title">Webhook</string>
+    <string name="tools_webhooks_summary">入站端点与外发推送</string>
+
+    <string name="tools_settings_title">站点设置</string>
+    <string name="tools_settings_summary">站点地址、邮件、ntfy、注册与兼容项</string>
+</resources>

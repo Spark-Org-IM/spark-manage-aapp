@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Webhook registry screen and create dialog. -->
+<resources>
+    <string name="tools_hooks_title">Webhook</string>
+    <string name="tools_hooks_add">New webhook</string>
+    <string name="tools_hooks_empty">No webhooks yet.</string>
+    <string name="tools_hooks_untitled">Untitled webhook</string>
+    <string name="tools_hooks_direction_in">Inbound</string>
+    <string name="tools_hooks_direction_out">Outbound</string>
+    <string name="tools_hooks_format_json">JSON</string>
+    <string name="tools_hooks_format_form">Form</string>
+    <string name="tools_hooks_meta_endpoint">Endpoint: %1$s</string>
+    <string name="tools_hooks_meta_target">Target: @%1$s</string>
+    <string name="tools_hooks_meta_token">Token: %1$s</string>
+    <string name="tools_hooks_meta_url">URL: %1$s</string>
+    <string name="tools_hooks_meta_status">Last status: %1$d</string>
+    <string name="tools_hooks_meta_last_at">Last delivery: %1$s</string>
+    <string name="tools_hooks_delete_message">The endpoint or forwarder is removed. Delivery history stays on the server.</string>
+    <string name="tools_hooks_action_test">Send test</string>
+    <string name="tools_hooks_action_delete">Delete</string>
+    <string name="tools_hooks_test_title">Test result</string>
+    <string name="tools_hooks_test_message">Status code: %1$d\n%2$s</string>
+    <string name="tools_hooks_test_default">No message from the remote endpoint.</string>
+    <string name="tools_hooks_inbound_title">Inbound endpoint</string>
+    <string name="tools_hooks_inbound_message">Endpoint: %1$s\nToken hint: %2$s\nFormat: %3$s\n\nThe full token is shown only once when the webhook is created; only its hint is stored.</string>
+    <string name="tools_hooks_create_title">New webhook</string>
+    <string name="tools_hooks_name_hint">Name (optional)</string>
+    <string name="tools_hooks_direction_label">Direction</string>
+    <string name="tools_hooks_inbound_target_label">Target user (optional)</string>
+    <string name="tools_hooks_inbound_target_hint">Leave empty for a public endpoint</string>
+    <string name="tools_hooks_url_hint">Target URL (https://…)</string>
+    <string name="tools_hooks_format_label">Payload format</string>
+    <string name="tools_hooks_secret_hint">Signing secret (leave empty to generate)</string>
+    <string name="tools_hooks_auth_hint">Authorization header (optional)</string>
+    <string name="tools_hooks_enabled">Enabled</string>
+    <string name="tools_hooks_error_url">Enter a public http:// or https:// URL.</string>
+    <string name="tools_hooks_credential_title">Save your credential</string>
+    <string name="tools_hooks_credential_intro">This credential is shown only once. Copy it now.</string>
+    <string name="tools_hooks_token_label">Token</string>
+    <string name="tools_hooks_secret_label">Secret</string>
+    <string name="tools_hooks_endpoint_label">Endpoint</string>
+    <string name="tools_hooks_warning_label">Warning</string>
+    <string name="tools_hooks_copy">Copy</string>
+    <string name="tools_hooks_copied">Copied.</string>
+    <string name="tools_hooks_close">Close</string>
+    <string name="tools_hooks_created">Webhook created.</string>
+    <string name="tools_hooks_none">—</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 站点设置页（settings.manage）。 -->
+<resources>
+    <string name="settings_page_title">站点设置</string>
+    <string name="settings_page_degraded">数据库不可达，当前从本机缓存读取设置；恢复前保存不会写入。</string>
+    <string name="settings_page_load_failed">无法加载设置：%1$s</string>
+    <string name="settings_page_retry">重试</string>
+    <string name="settings_page_source">来源：%1$s</string>
+    <string name="settings_page_configured">已配置</string>
+    <string name="settings_page_not_configured">未配置</string>
+    <string name="settings_page_save">保存</string>
+    <string name="settings_page_saved">设置已保存</string>
+    <string name="settings_page_save_failed">保存失败：%1$s</string>
+    <string name="settings_page_reset">重置为配置文件</string>
+    <string name="settings_page_reset_title">重置这一项？</string>
+    <string name="settings_page_reset_message">将删除数据库中的覆盖值，回退到 config.local.php。</string>
+    <string name="settings_page_reset_done">已重置，正在重新加载…</string>
+    <string name="settings_page_test">发送测试</string>
+    <string name="settings_page_test_sent">测试结果：%1$s</string>
+    <string name="settings_page_test_failed">测试失败：%1$s</string>
+    <string name="settings_page_secret_keep">保持原样即保留已存值</string>
+    <string name="settings_page_entries_note">该项是多目标列表，客户端暂不支持编辑；请到网页端修改。</string>
+    <string name="settings_page_oauth_note">第三方登录（OAuth 提供方、回调地址、client 凭据）在网页端“设置 → OAuth”中配置；给第三方应用用的 OAuth 客户端在“站点工具 → OAuth 客户端”。</string>
+
+    <string name="settings_page_section_site">站点地址</string>
+    <string name="settings_page_section_smtp">邮件发送（SMTP）</string>
+    <string name="settings_page_section_ntfy">运维通知（ntfy）</string>
+    <string name="settings_page_section_registration">注册</string>
+    <string name="settings_page_section_experimental">实验性功能</string>
+    <string name="settings_page_section_legacy">旧版兼容</string>
+    <string name="settings_page_section_errors">错误跳转</string>
+
+    <string name="settings_page_f_site_url">站点地址（https://…）</string>
+    <string name="settings_page_f_smtp_host">主机</string>
+    <string name="settings_page_f_smtp_port">端口</string>
+    <string name="settings_page_f_smtp_encryption">加密</string>
+    <string name="settings_page_f_smtp_username">账号</string>
+    <string name="settings_page_f_smtp_password">密码</string>
+    <string name="settings_page_f_smtp_from">发件人地址</string>
+    <string name="settings_page_f_smtp_verify_peer">校验证书</string>
+    <string name="settings_page_f_smtp_helo">EHLO 名称（留空 = 自动）</string>
+    <string name="settings_page_f_ntfy_server">通知服务器</string>
+    <string name="settings_page_f_ntfy_topic">主题</string>
+    <string name="settings_page_f_ntfy_token">访问令牌</string>
+    <string name="settings_page_f_ntfy_click">点击跳转地址</string>
+    <string name="settings_page_f_ntfy_timeout">超时（秒）</string>
+    <string name="settings_page_f_registration_enabled">允许自助注册</string>
+    <string name="settings_page_f_registration_require_email_verification">注册需要邮箱验证码</string>
+    <string name="settings_page_f_experimental_force_http">强制以 HTTP 部署</string>
+    <string name="settings_page_f_legacy_instance_url">老版本实例地址</string>
+    <string name="settings_page_f_errors_sql">数据库异常</string>
+    <string name="settings_page_f_errors_404">页面不存在（404）</string>
+    <string name="settings_page_f_errors_403">无权限（403）</string>
+    <string name="settings_page_f_errors_405">方法不对（405）</string>
+    <string name="settings_page_f_errors_419">CSRF 校验失败（419）</string>
+    <string name="settings_page_f_errors_500">其他未捕获异常（500）</string>
+</resources>

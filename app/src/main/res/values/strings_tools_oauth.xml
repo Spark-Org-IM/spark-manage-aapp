@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_oauth_toolbar_title">OAuth clients</string>
+    <string name="tools_oauth_add">New client</string>
+    <string name="tools_oauth_empty">No OAuth clients yet.</string>
+    <string name="tools_oauth_untitled">Untitled client</string>
+    <string name="tools_oauth_no_scope">no scope</string>
+
+    <string name="tools_oauth_type_confidential">Confidential</string>
+    <string name="tools_oauth_type_public">Public (PKCE)</string>
+
+    <string name="tools_oauth_create_title">New OAuth client</string>
+    <string name="tools_oauth_client_id_hint">Client ID</string>
+    <string name="tools_oauth_error_client_id">Enter a client ID.</string>
+    <string name="tools_oauth_redirect_hint">Redirect URI (https://...)</string>
+    <string name="tools_oauth_error_redirect">Enter a redirect URI.</string>
+    <string name="tools_oauth_type_title">Client type</string>
+    <string name="tools_oauth_scopes_title">Scopes</string>
+    <string name="tools_oauth_scope_basic">basic</string>
+    <string name="tools_oauth_scope_profile">profile</string>
+    <string name="tools_oauth_scope_email">email</string>
+    <string name="tools_oauth_notes_hint">Notes (optional)</string>
+
+    <string name="tools_oauth_secret_title">Client registered</string>
+    <string name="tools_oauth_secret_warning">Copy the secret now. It is shown only once.</string>
+    <string name="tools_oauth_public_no_secret">Public clients get no secret. Use PKCE with S256.</string>
+    <string name="tools_oauth_no_secret">The server did not return a secret.</string>
+    <string name="tools_oauth_copy">Copy</string>
+    <string name="tools_oauth_copied">Client secret copied.</string>
+    <string name="tools_oauth_close">Close</string>
+
+    <string name="tools_oauth_delete_title">Delete client?</string>
+    <string name="tools_oauth_delete_message">The client \"%1$s\" and its tokens are removed. This cannot be undone.</string>
+
+    <string name="tools_oauth_details_title">Client details</string>
+    <string name="tools_oauth_detail_redirect">Redirect URI: %1$s</string>
+    <string name="tools_oauth_detail_created">Created: %1$s</string>
+    <string name="tools_oauth_detail_notes">Notes: %1$s</string>
+</resources>

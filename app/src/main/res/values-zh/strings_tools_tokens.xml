@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tokens_toolbar_title">API 令牌</string>
+    <string name="tools_tokens_search_hint">搜索标签</string>
+    <string name="tools_tokens_include_revoked">包含已撤销</string>
+    <string name="tools_tokens_add">新建令牌</string>
+    <string name="tools_tokens_empty">暂无 API 令牌。</string>
+    <string name="tools_tokens_untitled">未命名令牌</string>
+    <string name="tools_tokens_no_scopes">无作用域</string>
+    <string name="tools_tokens_status_active">有效</string>
+    <string name="tools_tokens_status_revoked">已撤销</string>
+    <string name="tools_tokens_last_used">最近使用 %1$s</string>
+    <string name="tools_tokens_revoke">撤销</string>
+    <string name="tools_tokens_revoke_title">撤销令牌？</string>
+    <string name="tools_tokens_revoke_message">令牌“%1$s”将立即失效，且无法恢复。</string>
+    <string name="tools_tokens_revoked">令牌已撤销。</string>
+
+    <string name="tools_tokens_create_title">新建 API 令牌</string>
+    <string name="tools_tokens_label_hint">标签</string>
+    <string name="tools_tokens_error_label">请输入标签。</string>
+    <string name="tools_tokens_scopes_title">作用域</string>
+    <string name="tools_tokens_scope_content_read">content.read — 读取内容</string>
+    <string name="tools_tokens_scope_news_edit">news.edit — 新闻增改删</string>
+    <string name="tools_tokens_scope_contact_edit">contact.edit — 联系人增改删</string>
+    <string name="tools_tokens_scope_platform_edit">platform.edit — 开放平台项增改删</string>
+    <string name="tools_tokens_scope_history_revert">history.revert — 历史撤销</string>
+    <string name="tools_tokens_scope_users_manage">users.manage — 用户增改删</string>
+    <string name="tools_tokens_scope_tokens_manage">tokens.manage — API 令牌增删</string>
+
+    <string name="tools_tokens_created_title">令牌已创建</string>
+    <string name="tools_tokens_created_message">请立即复制令牌，它只会显示一次。</string>
+    <string name="tools_tokens_copy">复制</string>
+    <string name="tools_tokens_copied">令牌已复制。</string>
+    <string name="tools_tokens_close">关闭</string>
+
+    <string name="tools_tokens_details_title">令牌详情</string>
+    <string name="tools_tokens_detail_created_by">创建者：%1$s</string>
+    <string name="tools_tokens_detail_created_at">创建时间：%1$s</string>
+    <string name="tools_tokens_detail_revoked_at">撤销时间：%1$s</string>
+</resources>

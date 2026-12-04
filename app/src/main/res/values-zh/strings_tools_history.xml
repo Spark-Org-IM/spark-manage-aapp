@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 历史与回滚页面。 -->
+<resources>
+    <string name="tools_history_page_title">历史与回滚</string>
+    <string name="tools_history_filter_all">全部</string>
+    <string name="tools_history_filter_news">新闻</string>
+    <string name="tools_history_filter_contact">联系人</string>
+    <string name="tools_history_filter_platform">开放平台</string>
+    <string name="tools_history_search">搜索</string>
+    <string name="tools_history_search_hint">按 slug、操作者或备注筛选</string>
+    <string name="tools_history_load_more">加载更多</string>
+    <string name="tools_history_empty">暂无历史记录。</string>
+    <string name="tools_history_row_title">#%1$d %2$s</string>
+    <string name="tools_history_note_short">备注：%1$s</string>
+    <string name="tools_history_revert_of">回滚自 #%1$d</string>
+    <string name="tools_history_detail_title">操作 #%1$d</string>
+    <string name="tools_history_detail_payload">载荷</string>
+    <string name="tools_history_no_payload">（无 payload）</string>
+    <string name="tools_history_detail_note">备注</string>
+    <string name="tools_history_detail_revert_of">回滚自操作 #%1$d</string>
+    <string name="tools_history_detail_created">创建时间</string>
+    <string name="tools_history_detail_user">用户操作不可回滚。</string>
+    <string name="tools_history_close">关闭</string>
+    <string name="tools_history_revert_entry">仅恢复此条</string>
+    <string name="tools_history_revert_all">回滚到此</string>
+    <string name="tools_history_confirm_entry_title">仅恢复此条？</string>
+    <string name="tools_history_confirm_entry_message">只将 %1$s（#%2$d）恢复到该操作时的状态，不影响其他条目。</string>
+    <string name="tools_history_confirm_all_title">将整套内容回滚到 #%1$d？</string>
+    <string name="tools_history_confirm_all_message">这会把整套内容重置到操作 #%1$d 时的状态，并丢弃之后的所有变更；所有新闻、联系人和开放平台条目都可能受影响。此操作无法在应用内撤销。</string>
+    <string name="tools_history_revert_entry_done">已恢复此条。</string>
+    <string name="tools_history_revert_all_done">内容已回滚。</string>
+    <string name="tools_history_revert_done">已回滚，共影响 %1$d 条。</string>
+    <string name="tools_history_revert_noop">无需恢复。</string>
+</resources>

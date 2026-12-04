@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_status_page_title">Dashboard and self-check</string>
+    <string name="tools_status_refresh">Refresh</string>
+    <string name="tools_status_retry">Retry</string>
+
+    <string name="tools_status_unauthorized">Sign in to the home account first.</string>
+    <string name="tools_status_forbidden">This account cannot view the dashboard.</string>
+    <string name="tools_status_failed">Could not load the dashboard: %1$s</string>
+    <string name="tools_status_network_error">Cannot reach the server. Check your connection.</string>
+    <string name="tools_status_restricted">This account lacks users.manage; self-checks and logs are hidden.</string>
+
+    <string name="tools_status_counts_title">Content counts</string>
+    <string name="tools_status_count_news">News</string>
+    <string name="tools_status_count_contact">Contacts</string>
+    <string name="tools_status_count_platform">Platforms</string>
+    <string name="tools_status_count_users">Users</string>
+    <string name="tools_status_count_ops">History ops</string>
+
+    <string name="tools_status_checks_title">Self-check</string>
+    <string name="tools_status_checks_empty">No checks were reported.</string>
+    <string name="tools_status_check_fix">Fix: %1$s</string>
+    <string name="tools_status_level_ok">OK</string>
+    <string name="tools_status_level_info">INFO</string>
+    <string name="tools_status_level_warn">WARN</string>
+    <string name="tools_status_level_fail">FAIL</string>
+
+    <string name="tools_status_log_title">Log</string>
+    <string name="tools_status_log_file">File: %1$s</string>
+    <string name="tools_status_log_writable">Writable</string>
+    <string name="tools_status_log_readonly">Read-only</string>
+    <string name="tools_status_log_counts">error %1$d · warn %2$d · info %3$d · debug %4$d</string>
+    <string name="tools_status_log_tail_title">Recent entries</string>
+    <string name="tools_status_log_tail_empty">The log tail is empty.</string>
+    <string name="tools_status_log_tail_line">%1$s [%2$s] %3$s: %4$s</string>
+    <string name="tools_status_value_empty">—</string>
+</resources>

@@ -321,12 +321,48 @@ AdminForumUsersActivity
 
 ---
 
+## 4.1 站点工具（已实现）
+
+管理首页新增「站点工具」入口（需要 `settings.manage` / `history.revert` /
+`tokens.manage` 中任意一项；`AdminToolsActivity` 会再按权限隐藏单行）。
+入口指向七个 0.10.2 JSON 页面，均为网页面板的机器接口：
+
+| 页面 | Activity | 接口 | 权限 |
+| --- | --- | --- | --- |
+| 仪表盘与自检 | `AdminStatusActivity` | `GET /api/v2/status.json` | 登录即可；`checks`/`log` 需 `users.manage` |
+| 全局搜索 | `AdminSearchActivity` | `GET /api/v2/search.json?target=&q=` | 每个 target 各自的权限 |
+| 历史与回滚 | `AdminHistoryActivity` | `GET /api/v2/history.json`、`POST /api/v2/history/{id}/revert`、`.../revert-entry` | `history.revert`（单条恢复也可用实体编辑权限） |
+| API 令牌 | `AdminTokensActivity` | `GET /api/v2/tokens.json`、`POST /tokens/create`、`POST /tokens/{id}/revoke` | `tokens.manage` |
+| OAuth 客户端 | `AdminOauthActivity` | `GET /api/v2/oauth/clients.json`、`POST /oauth/clients/create`、`POST /{id}/delete` | `tokens.manage` |
+| Webhook | `AdminWebhooksActivity` | `GET /api/v2/admin/hooks.json`、`POST /admin/hooks/save`、`.../{id}/test`、`.../{id}/delete` | `settings.manage` |
+| 站点设置 | `AdminSettingsActivity` | `GET /api/v2/settings.json`、`POST /api/v2/settings/save`、`/forget`、`/smtp/test`、`/ntfy/test` | `settings.manage` |
+
+实现约定：
+
+- 一次性明文（令牌 `plaintext`、OAuth `client_secret`、Webhook `token`/`secret`）
+  只在创建响应中出现；`PlaintextDialog` 风格的不可取消对话框 + 复制按钮，
+  并原样显示服务端 `warning`。
+- 令牌页只查询 `kind=service`；个人令牌必须在服务端指定 `creator` 才能列出，
+  客户端刻意不提供这个批量入口。
+- 历史页强制二次确认，「回滚到此」会把整套内容重置到该操作，影响面写在
+  确认文案里；「仅恢复此条」只恢复 `entity/slug`。用户类操作隐藏恢复按钮。
+- 站点设置按 `Settings::fields()` 的字段表在客户端渲染（接口只返回值，不返回
+  字段元数据）。`oauth` 键与多目标 `ntfy.entries` 是只读提示：面板的保存会
+  重建整个列表，扁平 API 无法安全表达。密钥字段显示 `********`，原样提交即
+  保留已存值。
+- 401 提示登录并退出页面，403 提示无权限，其余错误显示服务端 message。
+  所有请求在单线程 executor 中执行，UI 更新前检查 `isFinishing || isDestroyed`。
+
+---
+
 ## 5. 权限与可见性
 
 管理首页只对需要主页权限的入口做可见性控制，其余入口进入后由目标页面校验：
 
 - 主页内容：`news.edit` / `contact.edit` / `platform.edit`，或 `role == admin`；
 - 通知管理：`settings.manage`，或 `role == admin`；无权限时首页入口隐藏；
+- 站点工具：`settings.manage` / `history.revert` / `tokens.manage` 任意一项；
+  无任何一项时首页入口隐藏，进入后每一行还会按各自权限再过滤；
 - 用户组 / 用户：`users.manage`，或 `role == admin`；无权限时首页入口隐藏，写入仅管理员；
 - 收件箱 / 工作状态：本地功能，无权限限制；
 - 论坛管理 / 举报 / 用户：论坛令牌 + Flarum 返回的 `can*`；论坛用户入口需要论坛已登录；

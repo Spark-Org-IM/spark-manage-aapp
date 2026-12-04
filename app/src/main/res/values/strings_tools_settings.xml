@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Site settings page (settings.manage). -->
+<resources>
+    <string name="settings_page_title">Site settings</string>
+    <string name="settings_page_degraded">The database is unreachable, so settings are read from the local cache. Edits are not saved until it recovers.</string>
+    <string name="settings_page_load_failed">Could not load settings: %1$s</string>
+    <string name="settings_page_retry">Retry</string>
+    <string name="settings_page_source">Source: %1$s</string>
+    <string name="settings_page_configured">Configured</string>
+    <string name="settings_page_not_configured">Not configured</string>
+    <string name="settings_page_save">Save</string>
+    <string name="settings_page_saved">Settings saved</string>
+    <string name="settings_page_save_failed">Save failed: %1$s</string>
+    <string name="settings_page_reset">Reset to config file</string>
+    <string name="settings_page_reset_title">Reset this section?</string>
+    <string name="settings_page_reset_message">This deletes the stored override and falls back to config.local.php.</string>
+    <string name="settings_page_reset_done">Reset. Reloading…</string>
+    <string name="settings_page_test">Send test</string>
+    <string name="settings_page_test_sent">Test result: %1$s</string>
+    <string name="settings_page_test_failed">Test failed: %1$s</string>
+    <string name="settings_page_secret_keep">Leave as-is to keep the stored value</string>
+    <string name="settings_page_entries_note">This key holds a multi-target entry list that the app cannot edit yet; use the web panel.</string>
+    <string name="settings_page_oauth_note">Third-party login (OAuth providers, callback URLs and client credentials) is configured on the web panel under Settings → OAuth. OAuth *clients* for third-party apps are under Site tools → OAuth clients.</string>
+
+    <string name="settings_page_section_site">Site address</string>
+    <string name="settings_page_section_smtp">Mail (SMTP)</string>
+    <string name="settings_page_section_ntfy">Notifications (ntfy)</string>
+    <string name="settings_page_section_registration">Registration</string>
+    <string name="settings_page_section_experimental">Experimental</string>
+    <string name="settings_page_section_legacy">Legacy compatibility</string>
+    <string name="settings_page_section_errors">Error redirects</string>
+
+    <string name="settings_page_f_site_url">Site address (https://…)</string>
+    <string name="settings_page_f_smtp_host">Host</string>
+    <string name="settings_page_f_smtp_port">Port</string>
+    <string name="settings_page_f_smtp_encryption">Encryption</string>
+    <string name="settings_page_f_smtp_username">Username</string>
+    <string name="settings_page_f_smtp_password">Password</string>
+    <string name="settings_page_f_smtp_from">From address</string>
+    <string name="settings_page_f_smtp_verify_peer">Verify TLS certificate</string>
+    <string name="settings_page_f_smtp_helo">EHLO name (blank = automatic)</string>
+    <string name="settings_page_f_ntfy_server">Server</string>
+    <string name="settings_page_f_ntfy_topic">Topic</string>
+    <string name="settings_page_f_ntfy_token">Access token</string>
+    <string name="settings_page_f_ntfy_click">Click-through URL</string>
+    <string name="settings_page_f_ntfy_timeout">Timeout (seconds)</string>
+    <string name="settings_page_f_registration_enabled">Allow self-registration</string>
+    <string name="settings_page_f_registration_require_email_verification">Require e-mail verification code</string>
+    <string name="settings_page_f_experimental_force_http">Force HTTP deployment</string>
+    <string name="settings_page_f_legacy_instance_url">Legacy instance URL</string>
+    <string name="settings_page_f_errors_sql">Database error</string>
+    <string name="settings_page_f_errors_404">Not found (404)</string>
+    <string name="settings_page_f_errors_403">Forbidden (403)</string>
+    <string name="settings_page_f_errors_405">Method not allowed (405)</string>
+    <string name="settings_page_f_errors_419">CSRF failure (419)</string>
+    <string name="settings_page_f_errors_500">Unhandled error (500)</string>
+</resources>

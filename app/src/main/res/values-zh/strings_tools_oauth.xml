@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_oauth_toolbar_title">OAuth 客户端</string>
+    <string name="tools_oauth_add">新建客户端</string>
+    <string name="tools_oauth_empty">暂无 OAuth 客户端。</string>
+    <string name="tools_oauth_untitled">未命名客户端</string>
+    <string name="tools_oauth_no_scope">无作用域</string>
+
+    <string name="tools_oauth_type_confidential">机密</string>
+    <string name="tools_oauth_type_public">公开（PKCE）</string>
+
+    <string name="tools_oauth_create_title">新建 OAuth 客户端</string>
+    <string name="tools_oauth_client_id_hint">客户端 ID</string>
+    <string name="tools_oauth_error_client_id">请输入客户端 ID。</string>
+    <string name="tools_oauth_redirect_hint">回调地址（https://...）</string>
+    <string name="tools_oauth_error_redirect">请输入回调地址。</string>
+    <string name="tools_oauth_type_title">客户端类型</string>
+    <string name="tools_oauth_scopes_title">作用域</string>
+    <string name="tools_oauth_scope_basic">basic</string>
+    <string name="tools_oauth_scope_profile">profile</string>
+    <string name="tools_oauth_scope_email">email</string>
+    <string name="tools_oauth_notes_hint">备注（可选）</string>
+
+    <string name="tools_oauth_secret_title">客户端已注册</string>
+    <string name="tools_oauth_secret_warning">请立即复制密钥，它只会显示一次。</string>
+    <string name="tools_oauth_public_no_secret">公开客户端没有密钥，请使用 PKCE S256。</string>
+    <string name="tools_oauth_no_secret">服务端未返回密钥。</string>
+    <string name="tools_oauth_copy">复制</string>
+    <string name="tools_oauth_copied">客户端密钥已复制。</string>
+    <string name="tools_oauth_close">关闭</string>
+
+    <string name="tools_oauth_delete_title">删除客户端？</string>
+    <string name="tools_oauth_delete_message">客户端“%1$s”及其令牌将被删除，且无法恢复。</string>
+
+    <string name="tools_oauth_details_title">客户端详情</string>
+    <string name="tools_oauth_detail_redirect">回调地址：%1$s</string>
+    <string name="tools_oauth_detail_created">创建时间：%1$s</string>
+    <string name="tools_oauth_detail_notes">备注：%1$s</string>
+</resources>

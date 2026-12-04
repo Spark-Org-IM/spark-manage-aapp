@@ -20,6 +20,7 @@ import org.sparkorg.sparkmanage.ui.admin.AdminForumUsersActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminGroupsActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminInboxActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminNoticesActivity
+import org.sparkorg.sparkmanage.ui.admin.AdminToolsActivity
 import org.sparkorg.sparkmanage.ui.admin.AdminUsersActivity
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.Executors
@@ -77,6 +78,9 @@ class MainActivity : AppCompatActivity() {
         }
         binding.rowManageUsers.setOnClickListener {
             startActivity(Intent(this, AdminUsersActivity::class.java))
+        }
+        binding.rowManageTools.setOnClickListener {
+            startActivity(Intent(this, AdminToolsActivity::class.java))
         }
         binding.rowManageAccount.setOnClickListener {
             startActivity(Intent(this, AccountActivity::class.java))
@@ -139,21 +143,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The notice centre requires `settings.manage` and the account list
-     * `users.manage`; administrators hold every grant implicitly. Rows stay
-     * hidden when the profile cannot be read.
+     * The notice centre requires `settings.manage`, the account list
+     * `users.manage` and the site-tools hub any of the three JSON grants;
+     * administrators hold every grant implicitly. Rows stay hidden when the
+     * profile cannot be read.
      */
     private fun refreshPermissions() {
         executor.execute {
             val profile = AccountRepository.loadProfile(applicationContext, "home")
             val canManageNotices = profile?.hasPermission("settings.manage") == true
             val canManageUsers = profile?.hasPermission("users.manage") == true
+            val canManageTools = profile?.hasPermission("settings.manage") == true ||
+                profile?.hasPermission("history.revert") == true ||
+                profile?.hasPermission("tokens.manage") == true
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 binding.rowManageNotices.visibility =
                     if (canManageNotices) View.VISIBLE else View.GONE
                 binding.rowManageUsers.visibility =
                     if (canManageUsers) View.VISIBLE else View.GONE
+                binding.rowManageTools.visibility =
+                    if (canManageTools) View.VISIBLE else View.GONE
             }
         }
     }

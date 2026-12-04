@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Webhook 页面与创建对话框。 -->
+<resources>
+    <string name="tools_hooks_title">Webhook</string>
+    <string name="tools_hooks_add">新建 Webhook</string>
+    <string name="tools_hooks_empty">暂无 Webhook。</string>
+    <string name="tools_hooks_untitled">未命名 Webhook</string>
+    <string name="tools_hooks_direction_in">入站</string>
+    <string name="tools_hooks_direction_out">出站</string>
+    <string name="tools_hooks_format_json">JSON</string>
+    <string name="tools_hooks_format_form">表单</string>
+    <string name="tools_hooks_meta_endpoint">端点：%1$s</string>
+    <string name="tools_hooks_meta_target">目标：@%1$s</string>
+    <string name="tools_hooks_meta_token">令牌：%1$s</string>
+    <string name="tools_hooks_meta_url">地址：%1$s</string>
+    <string name="tools_hooks_meta_status">最近状态：%1$d</string>
+    <string name="tools_hooks_meta_last_at">最近投递：%1$s</string>
+    <string name="tools_hooks_delete_message">该入站端点或外发推送将被删除；投递历史仍保留在服务端。</string>
+    <string name="tools_hooks_action_test">发送测试</string>
+    <string name="tools_hooks_action_delete">删除</string>
+    <string name="tools_hooks_test_title">测试结果</string>
+    <string name="tools_hooks_test_message">状态码：%1$d\n%2$s</string>
+    <string name="tools_hooks_test_default">远端未返回消息。</string>
+    <string name="tools_hooks_inbound_title">入站端点</string>
+    <string name="tools_hooks_inbound_message">端点：%1$s\n令牌提示：%2$s\n格式：%3$s\n\n完整令牌仅在创建时显示一次，服务端只保留提示。</string>
+    <string name="tools_hooks_create_title">新建 Webhook</string>
+    <string name="tools_hooks_name_hint">名称（可空）</string>
+    <string name="tools_hooks_direction_label">方向</string>
+    <string name="tools_hooks_inbound_target_label">目标用户名（可空）</string>
+    <string name="tools_hooks_inbound_target_hint">留空表示公开端点</string>
+    <string name="tools_hooks_url_hint">目标地址（https://…）</string>
+    <string name="tools_hooks_format_label">载荷格式</string>
+    <string name="tools_hooks_secret_hint">签名密钥（留空则由服务端生成）</string>
+    <string name="tools_hooks_auth_hint">认证请求头（可空）</string>
+    <string name="tools_hooks_enabled">启用</string>
+    <string name="tools_hooks_error_url">请填写公网 http:// 或 https:// 地址。</string>
+    <string name="tools_hooks_credential_title">请保存凭据</string>
+    <string name="tools_hooks_credential_intro">该凭据只显示一次，请立即复制。</string>
+    <string name="tools_hooks_token_label">令牌</string>
+    <string name="tools_hooks_secret_label">密钥</string>
+    <string name="tools_hooks_endpoint_label">端点</string>
+    <string name="tools_hooks_warning_label">警告</string>
+    <string name="tools_hooks_copy">复制</string>
+    <string name="tools_hooks_copied">已复制。</string>
+    <string name="tools_hooks_close">关闭</string>
+    <string name="tools_hooks_created">Webhook 已创建。</string>
+    <string name="tools_hooks_none">—</string>
+</resources>

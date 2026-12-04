@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tokens_toolbar_title">API tokens</string>
+    <string name="tools_tokens_search_hint">Search labels</string>
+    <string name="tools_tokens_include_revoked">Include revoked</string>
+    <string name="tools_tokens_add">New token</string>
+    <string name="tools_tokens_empty">No API tokens yet.</string>
+    <string name="tools_tokens_untitled">Untitled token</string>
+    <string name="tools_tokens_no_scopes">No scopes</string>
+    <string name="tools_tokens_status_active">active</string>
+    <string name="tools_tokens_status_revoked">revoked</string>
+    <string name="tools_tokens_last_used">last used %1$s</string>
+    <string name="tools_tokens_revoke">Revoke</string>
+    <string name="tools_tokens_revoke_title">Revoke token?</string>
+    <string name="tools_tokens_revoke_message">The token \"%1$s\" stops working immediately. This cannot be undone.</string>
+    <string name="tools_tokens_revoked">Token revoked.</string>
+
+    <string name="tools_tokens_create_title">New API token</string>
+    <string name="tools_tokens_label_hint">Label</string>
+    <string name="tools_tokens_error_label">Enter a label.</string>
+    <string name="tools_tokens_scopes_title">Scopes</string>
+    <string name="tools_tokens_scope_content_read">content.read — read content</string>
+    <string name="tools_tokens_scope_news_edit">news.edit — create and edit news</string>
+    <string name="tools_tokens_scope_contact_edit">contact.edit — create and edit contacts</string>
+    <string name="tools_tokens_scope_platform_edit">platform.edit — create and edit platform items</string>
+    <string name="tools_tokens_scope_history_revert">history.revert — revert history</string>
+    <string name="tools_tokens_scope_users_manage">users.manage — create and edit users</string>
+    <string name="tools_tokens_scope_tokens_manage">tokens.manage — create and delete API tokens</string>
+
+    <string name="tools_tokens_created_title">Token created</string>
+    <string name="tools_tokens_created_message">Copy the token now. It is shown only once.</string>
+    <string name="tools_tokens_copy">Copy</string>
+    <string name="tools_tokens_copied">Token copied.</string>
+    <string name="tools_tokens_close">Close</string>
+
+    <string name="tools_tokens_details_title">Token details</string>
+    <string name="tools_tokens_detail_created_by">Created by: %1$s</string>
+    <string name="tools_tokens_detail_created_at">Created: %1$s</string>
+    <string name="tools_tokens_detail_revoked_at">Revoked: %1$s</string>
+</resources>

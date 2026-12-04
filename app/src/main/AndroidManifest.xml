@@ -103,6 +103,46 @@
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminInboxActivity"
             android:exported="false" />
 
+        <!-- Site-tools hub and its seven JSON-backed pages. Each page checks its
+             own grant server-side; the hub only hides rows it knows about. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminToolsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminStatusActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminSearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminTokensActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminOauthActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminWebhooksActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Forum flag queue, discussion context and user management. -->
         <activity
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumFlagsActivity"

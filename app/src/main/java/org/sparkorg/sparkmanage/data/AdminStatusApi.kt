@@ -1,0 +1,153 @@
+package org.sparkorg.sparkmanage.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+
+/**
+ * Client for `GET /api/v2/status.json` (the JSON twin of the web panel's
+ * dashboard page).
+ *
+ * Any signed-in account may call it. `checks` and `log` additionally need
+ * `users.manage`; when that grant is missing the server answers
+ * `restricted: true` and omits both keys, so the screen shows only the counts.
+ *
+ * The response is intentionally read defensively: the page is a health view,
+ * and one missing section must not hide the rest. Every method blocks and must
+ * run off the main thread.
+ */
+internal object AdminStatusApi {
+
+    /** One Doctor/self-check line. [fix] is empty when no action is needed. */
+    data class Check(val level: String, val msg: String, val fix: String)
+
+    /** Entry counts shown on the dashboard. */
+    data class Counts(
+        val news: Int,
+        val contact: Int,
+        val platform: Int,
+        val users: Int,
+        val ops: Int
+    )
+
+    /** One line of the application log tail. */
+    data class LogEntry(
+        val time: String,
+        val level: String,
+        val channel: String,
+        val message: String
+    )
+
+    /** The log file metadata plus its recent lines. */
+    data class Log(
+        val file: String,
+        val writable: Boolean,
+        val error: Int,
+        val warn: Int,
+        val info: Int,
+        val debug: Int,
+        val tail: List<LogEntry>
+    )
+
+    /** A parsed status document. [log] is null when the server omitted it. */
+    data class Status(
+        val counts: Counts,
+        val restricted: Boolean,
+        val checks: List<Check>,
+        val log: Log?
+    )
+
+    sealed class Result {
+        data class Ok(val value: Status) : Result()
+        object Unauthorized : Result()
+        object Forbidden : Result()
+        data class Failed(val status: Int, val message: String?) : Result()
+    }
+
+    fun load(context: Context): Result {
+        val credential = AdminApi.credential(context) ?: return Result.Unauthorized
+        val response = AdminApi.get(
+            AdminApi.baseUrl(context),
+            "/api/v2/status.json",
+            credential
+        )
+        if (response.status == HttpURLConnection.HTTP_UNAUTHORIZED) return Result.Unauthorized
+        if (response.status == HttpURLConnection.HTTP_FORBIDDEN) return Result.Forbidden
+        if (response.status !in 200..299) {
+            return Result.Failed(response.status, errorMessage(response.body))
+        }
+        val body = response.body ?: return Result.Failed(response.status, null)
+
+        val countsObject = body.optJSONObject("counts")
+        val counts = Counts(
+            news = countsObject?.optInt("news", 0) ?: 0,
+            contact = countsObject?.optInt("contact", 0) ?: 0,
+            platform = countsObject?.optInt("platform", 0) ?: 0,
+            users = countsObject?.optInt("users", 0) ?: 0,
+            ops = countsObject?.optInt("ops", 0) ?: 0
+        )
+        return Result.Ok(
+            Status(
+                counts = counts,
+                restricted = body.optBoolean("restricted", false),
+                checks = parseChecks(body.optJSONArray("checks")),
+                log = parseLog(body.optJSONObject("log"))
+            )
+        )
+    }
+
+    private fun parseChecks(array: JSONArray?): List<Check> {
+        if (array == null) return emptyList()
+        val out = ArrayList<Check>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            out.add(
+                Check(
+                    level = item.optString("level").ifBlank { "info" },
+                    msg = item.optString("msg"),
+                    fix = item.optString("fix")
+                )
+            )
+        }
+        return out
+    }
+
+    private fun parseLog(objectValue: JSONObject?): Log? {
+        if (objectValue == null) return null
+        val counts = objectValue.optJSONObject("counts")
+        return Log(
+            file = objectValue.optString("file"),
+            writable = objectValue.optBoolean("writable", false),
+            error = counts?.optInt("error", 0) ?: 0,
+            warn = counts?.optInt("warn", 0) ?: 0,
+            info = counts?.optInt("info", 0) ?: 0,
+            debug = counts?.optInt("debug", 0) ?: 0,
+            tail = parseTail(objectValue.optJSONArray("tail"))
+        )
+    }
+
+    private fun parseTail(array: JSONArray?): List<LogEntry> {
+        if (array == null) return emptyList()
+        val out = ArrayList<LogEntry>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            out.add(
+                LogEntry(
+                    time = item.optString("time"),
+                    level = item.optString("level"),
+                    channel = item.optString("channel"),
+                    message = item.optString("message")
+                )
+            )
+        }
+        return out
+    }
+
+    private fun errorMessage(body: JSONObject?): String? {
+        if (body == null) return null
+        val nested = body.optJSONObject("error")?.optString("message")
+        if (!nested.isNullOrBlank()) return nested
+        return body.optString("message").takeIf { it.isNotBlank() }
+    }
+}
