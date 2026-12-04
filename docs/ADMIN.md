@@ -340,7 +340,7 @@ AdminForumUsersActivity
 实现约定：
 
 - 一次性明文（令牌 `plaintext`、OAuth `client_secret`、Webhook `token`/`secret`）
-  只在创建响应中出现；`PlaintextDialog` 风格的不可取消对话框 + 复制按钮，
+  只在创建响应中出现；使用不可取消的一次性对话框 + 复制按钮，
   并原样显示服务端 `warning`。
 - 令牌页只查询 `kind=service`；个人令牌必须在服务端指定 `creator` 才能列出，
   客户端刻意不提供这个批量入口。
