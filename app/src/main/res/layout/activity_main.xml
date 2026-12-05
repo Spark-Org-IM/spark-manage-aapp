@@ -97,7 +97,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -154,7 +153,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -168,7 +166,8 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_notification" />
+                        android:src="@drawable/ic_notification"
+                        android:tint="?attr/colorControlNormal" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -212,7 +211,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -225,7 +223,8 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_notification" />
+                        android:src="@drawable/ic_notification"
+                        android:tint="?attr/colorControlNormal" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -280,7 +279,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -337,7 +335,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -395,7 +392,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -452,7 +448,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -503,7 +498,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -563,7 +557,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -622,7 +615,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
@@ -679,7 +671,6 @@
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:minHeight="72dp"
                     android:orientation="horizontal"
