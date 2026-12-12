@@ -63,8 +63,8 @@ android {
         // SessionStore (encrypted credential storage for account sign-in).
         minSdk = 23 
         targetSdk = 36  
-        versionCode = 6
-        versionName = "0.3.3"
+        versionCode = 7
+        versionName = "0.3.4"
         
         vectorDrawables { 
             useSupportLibrary = true
