@@ -46,6 +46,17 @@ internal object InstanceConfigRepository {
     /** Built-in forum server used when neither the override nor sync has one. */
     const val DEFAULT_FORUM_URL = "https://forum.sparkorg.dpdns.org"
 
+    /**
+     * Hosts retired when the service moved to the root domain.
+     *
+     * `new.sparkorg.dpdns.org` stopped answering on 2026-12-11. A device that
+     * saved it as a MANUAL override would never run the sync (overrides skip
+     * it), so every sign-in would go to a dead host forever.
+     */
+    private val RETIRED_HOSTS = mapOf(
+        "new.sparkorg.dpdns.org" to "sparkorg.dpdns.org"
+    )
+
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -54,21 +65,62 @@ internal object InstanceConfigRepository {
      *  - `custom_home_url` becomes the main manual override;
      *  - `updated_home_url` becomes the cached auto main.
      * The old `domain.json` default is replaced by the new services.json.
+     * Finally any saved retired host is rewritten (idempotent).
      */
     private fun migrateIfNeeded(context: Context) {
         val target = prefs(context)
-        if (target.getBoolean(KEY_MIGRATED, false)) return
+        if (!target.getBoolean(KEY_MIGRATED, false)) {
+            val old = context.applicationContext
+                .getSharedPreferences("spark_settings", Context.MODE_PRIVATE)
+            val custom = normalizeUrl(old.getString("custom_home_url", null))
+            val synced = normalizeUrl(old.getString("updated_home_url", null))
 
-        val old = context.applicationContext
-            .getSharedPreferences("spark_settings", Context.MODE_PRIVATE)
-        val custom = normalizeUrl(old.getString("custom_home_url", null))
-        val synced = normalizeUrl(old.getString("updated_home_url", null))
+            val editor = target.edit()
+            if (custom != null) editor.putString(KEY_MAIN_OVERRIDE, custom)
+            if (synced != null) editor.putString(KEY_AUTO_MAIN, synced)
+            editor.putBoolean(KEY_MIGRATED, true)
+            editor.apply()
+        }
+        retireLegacyHosts(target)
+    }
 
-        val editor = target.edit()
-        if (custom != null) editor.putString(KEY_MAIN_OVERRIDE, custom)
-        if (synced != null) editor.putString(KEY_AUTO_MAIN, synced)
-        editor.putBoolean(KEY_MIGRATED, true)
-        editor.apply()
+    /** Rewrites every saved retired host in place; only writes when something changed. */
+    private fun retireLegacyHosts(prefs: SharedPreferences) {
+        val editor = prefs.edit()
+        var changed = false
+        for (key in listOf(KEY_MAIN_OVERRIDE, KEY_AUTO_MAIN, KEY_SYNC_URL)) {
+            val raw = prefs.getString(key, null) ?: continue
+            val fixed = withRetiredHost(raw) ?: continue
+            if (fixed != raw) {
+                editor.putString(key, fixed)
+                changed = true
+            }
+        }
+        if (changed) editor.apply()
+    }
+
+    /**
+     * Returns [raw] with a retired host replaced, or null when the value is not
+     * a URL. Scheme, port and path are preserved; a URL on a live host comes
+     * back unchanged.
+     */
+    private fun withRetiredHost(raw: String): String? {
+        val url = normalizeUrl(raw) ?: return null
+        return try {
+            val uri = URI(url)
+            val replacement = RETIRED_HOSTS[uri.host?.lowercase()] ?: return url
+            URI(
+                uri.scheme,
+                uri.userInfo,
+                replacement,
+                uri.port,
+                uri.path,
+                uri.query,
+                uri.fragment
+            ).toString().trimEnd('/')
+        } catch (e: Exception) {
+            url
+        }
     }
 
     /** The sync endpoint, always a usable value. */
@@ -81,7 +133,8 @@ internal object InstanceConfigRepository {
     /** Persists a validated sync URL; returns false for an invalid/blank value. */
     fun setSyncUrl(context: Context, raw: String): Boolean {
         migrateIfNeeded(context)
-        val value = normalizeUrl(raw) ?: return false
+        // A retired host is accepted and corrected instead of stored dead.
+        val value = withRetiredHost(raw) ?: return false
         prefs(context).edit().putString(KEY_SYNC_URL, value).apply()
         return true
     }
@@ -112,7 +165,9 @@ internal object InstanceConfigRepository {
             editor.remove(KEY_MAIN_OVERRIDE).apply()
             return true
         }
-        val value = normalizeUrl(raw) ?: return false
+        // Correct a retired host on the way in, so the settings screen shows
+        // the address that will actually be used.
+        val value = withRetiredHost(raw) ?: return false
         editor.putString(KEY_MAIN_OVERRIDE, value).apply()
         return true
     }
