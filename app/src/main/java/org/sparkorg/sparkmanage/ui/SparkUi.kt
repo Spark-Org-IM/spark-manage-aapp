@@ -11,6 +11,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.R as MaterialR
 import com.google.android.material.card.MaterialCardView
 import org.sparkorg.sparkmanage.R
 
@@ -50,8 +51,8 @@ internal object SparkUi {
     ) {
         edit.setBackgroundResource(R.drawable.bg_spark_input)
         edit.setTextAppearance(R.style.TextAppearance_Spark_Body)
-        edit.setTextColor(attrColor(context, R.attr.colorOnSurface))
-        edit.setHintTextColor(attrColor(context, R.attr.colorOnSurfaceVariant))
+        edit.setTextColor(attrColor(context, MaterialR.attr.colorOnSurface))
+        edit.setHintTextColor(attrColor(context, MaterialR.attr.colorOnSurfaceVariant))
         edit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         edit.minHeight = context.resources.getDimensionPixelSize(R.dimen.touch_target)
         edit.setPadding(
@@ -118,8 +119,8 @@ internal object SparkUi {
         radius = context.resources.getDimension(R.dimen.card_corner_radius)
         cardElevation = 0f
         strokeWidth = dp(context, 1)
-        strokeColor = attrColor(context, R.attr.colorOutlineVariant)
-        setCardBackgroundColor(attrColor(context, R.attr.colorSurfaceContainerLow))
+        strokeColor = attrColor(context, MaterialR.attr.colorOutlineVariant)
+        setCardBackgroundColor(attrColor(context, MaterialR.attr.colorSurfaceContainerLow))
         setContentPadding(
             dp(context, 16),
             dp(context, 12),

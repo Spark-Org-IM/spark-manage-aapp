@@ -32,7 +32,6 @@ class MarkdownEditorBar @JvmOverloads constructor(
 
     init {
         isHorizontalScrollBarEnabled = false
-        fillViewport = false
         background = context.getDrawable(R.drawable.bg_editor_bar)
         addView(row)
         val specs = listOf(
