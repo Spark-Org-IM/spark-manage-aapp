@@ -16,6 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle"
         app:title="@string/admin_home_title" />
 
     <com.google.android.material.tabs.TabLayout
@@ -45,6 +46,7 @@
             android:visibility="gone" />
 
         <TextView
+            android:textAppearance="@style/TextAppearance.Spark.Body"
             android:id="@+id/text_admin_empty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -57,7 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
-            android:layout_margin="16dp"
+            android:layout_margin="@dimen/screen_margin"
             android:text="@string/admin_add" />
 
     </FrameLayout>

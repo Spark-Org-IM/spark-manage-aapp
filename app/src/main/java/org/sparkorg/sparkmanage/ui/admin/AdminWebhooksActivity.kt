@@ -23,6 +23,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminWebhooksBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.databinding.DialogAdminHookCreateBinding
 import org.sparkorg.sparkmanage.databinding.ItemAdminEntryBinding
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
@@ -407,11 +408,10 @@ class AdminWebhooksActivity : AppCompatActivity() {
             }
         }
 
-        val textView = TextView(this).apply {
+        val textView = SparkUi.body(this, content).apply {
             val padding = (20 * resources.displayMetrics.density).toInt()
             setPadding(padding, padding / 2, padding, 0)
             setTextIsSelectable(true)
-            setText(content)
         }
 
         val builder = AlertDialog.Builder(this)

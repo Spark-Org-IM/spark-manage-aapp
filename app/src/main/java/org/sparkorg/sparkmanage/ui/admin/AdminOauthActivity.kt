@@ -24,6 +24,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminOauthBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.databinding.DialogAdminOauthCreateBinding
 import org.sparkorg.sparkmanage.databinding.ItemAdminEntryBinding
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
@@ -288,27 +289,25 @@ class AdminOauthActivity : AppCompatActivity() {
 
         if (secret != null) {
             container.addView(
-                TextView(this).apply {
-                    text = secret
+                SparkUi.body(this, secret).apply {
                     typeface = Typeface.MONOSPACE
                     setTextIsSelectable(true)
-                    textSize = 16f
                 }
             )
         } else {
             container.addView(
-                TextView(this).apply {
-                    text = if (created.clientType == "public") {
+                SparkUi.body(
+                    this,
+                    if (created.clientType == "public") {
                         getString(R.string.tools_oauth_public_no_secret)
                     } else {
                         getString(R.string.tools_oauth_no_secret)
                     }
-                }
+                )
             )
         }
         container.addView(
-            TextView(this).apply {
-                text = created.warning ?: getString(R.string.tools_oauth_secret_warning)
+            SparkUi.meta(this, created.warning ?: getString(R.string.tools_oauth_secret_warning)).apply {
                 setPadding(0, (12 * density).toInt(), 0, 0)
             }
         )

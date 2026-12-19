@@ -1,20 +1,53 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <!-- Base application theme. -->
+  <!-- Base application theme: shared Spark palette and typography. -->
   <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-    <!-- Customize your theme here. -->
-    <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Brand palette instead of the Material3 default purple. -->
+    <item name="colorPrimary">@color/brand_primary</item>
+    <item name="colorOnPrimary">@color/brand_on_primary</item>
+    <item name="colorPrimaryContainer">@color/brand_primary_container</item>
+    <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
+    <item name="colorSecondary">@color/brand_secondary</item>
+    <item name="colorOnSecondary">@color/brand_on_secondary</item>
+    <item name="colorSecondaryContainer">@color/brand_secondary_container</item>
+    <item name="colorOnSecondaryContainer">@color/brand_on_secondary_container</item>
 
     <!-- Keep the status bar un-tinted: it uses the app surface instead of the
          platform default, and the icon contrast follows the day/night theme. -->
     <item name="android:statusBarColor">?attr/colorSurface</item>
     <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">?attr/colorSurface</item>
+    <item name="android:windowLightNavigationBar">true</item>
+
+    <!-- Cool neutral surfaces instead of the purple-tinted defaults. -->
+    <item name="android:windowBackground">@color/app_light_background</item>
+    <item name="android:colorBackground">@color/app_light_background</item>
+    <item name="colorSurface">@color/app_light_surface</item>
+    <item name="colorSurfaceContainerLowest">@color/app_light_surface</item>
+    <item name="colorSurfaceContainerLow">@color/app_light_container_low</item>
+    <item name="colorSurfaceContainer">@color/app_light_container</item>
+    <item name="colorSurfaceContainerHigh">@color/app_light_container_high</item>
+    <item name="colorSurfaceContainerHighest">@color/app_light_container_highest</item>
+    <item name="colorSurfaceVariant">@color/app_light_container_high</item>
+    <item name="colorOnSurface">@color/app_light_on_surface</item>
+    <item name="colorOnSurfaceVariant">@color/app_light_on_surface_variant</item>
+    <item name="colorOutline">@color/app_light_outline</item>
+    <item name="colorOutlineVariant">@color/app_light_outline_variant</item>
+
+    <!-- Rounded inputs everywhere, including fields built in code/dialogs. -->
+    <item name="editTextStyle">@style/Widget.Spark.Input</item>
   </style>
 
   <style name="AppTheme" parent="Base.AppTheme" />
 
-  <!-- Circular clip for the drawer avatar. -->
+  <!-- Circular clip for the toolbar avatar and status dots. -->
   <style name="ShapeAppearanceOverlay.App.Circle" parent="">
     <item name="cornerFamily">rounded</item>
     <item name="cornerSize">50%</item>
+  </style>
+
+  <!-- Rounded pill behind selected rows and chips. -->
+  <style name="ShapeAppearanceOverlay.NavItem" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSize">16dp</item>
   </style>
 </resources>

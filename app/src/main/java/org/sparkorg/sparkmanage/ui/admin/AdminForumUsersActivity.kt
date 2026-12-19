@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +23,7 @@ import org.sparkorg.sparkmanage.data.ForumGroup
 import org.sparkorg.sparkmanage.data.ForumRepository
 import org.sparkorg.sparkmanage.data.ForumUser
 import org.sparkorg.sparkmanage.databinding.ActivityAdminForumUsersBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -225,14 +227,18 @@ class AdminForumUsersActivity : AppCompatActivity() {
     }
 
     private fun askReason(user: ForumUser, days: Int?) {
-        val input = EditText(this).apply {
+        val input = SparkUi.input(this, multiline = true).apply {
             hint = getString(R.string.admin_forum_users_reason)
-            setSingleLine(false)
             minLines = 2
+        }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(SparkUi.dp(this@AdminForumUsersActivity, 24), SparkUi.dp(this@AdminForumUsersActivity, 8), SparkUi.dp(this@AdminForumUsersActivity, 24), 0)
+            addView(input)
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.admin_forum_users_suspend)
-            .setView(input)
+            .setView(wrap)
             .setPositiveButton(R.string.admin_forum_users_suspend) { _, _ ->
                 suspend(user, days, input.text.toString().trim())
             }
@@ -259,15 +265,19 @@ class AdminForumUsersActivity : AppCompatActivity() {
     }
 
     private fun editNickname(user: ForumUser) {
-        val input = EditText(this).apply {
+        val input = SparkUi.input(this).apply {
             hint = getString(R.string.admin_forum_users_nickname)
             setText(user.displayName)
             setSelection(user.displayName.length)
-            setSingleLine(true)
+        }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(SparkUi.dp(this@AdminForumUsersActivity, 24), SparkUi.dp(this@AdminForumUsersActivity, 8), SparkUi.dp(this@AdminForumUsersActivity, 24), 0)
+            addView(input)
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.admin_forum_users_rename)
-            .setView(input)
+            .setView(wrap)
             .setPositiveButton(R.string.admin_save) { _, _ ->
                 val nickname = input.text.toString().trim()
                 if (nickname.isBlank()) {

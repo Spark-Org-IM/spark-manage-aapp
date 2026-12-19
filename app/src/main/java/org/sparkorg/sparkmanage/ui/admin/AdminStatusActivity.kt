@@ -18,6 +18,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminStatusBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.Executors
 
@@ -113,11 +114,11 @@ class AdminStatusActivity : AppCompatActivity() {
     private fun renderChecks(checks: List<AdminStatusApi.Check>) {
         binding.containerStatusChecks.removeAllViews()
         if (checks.isEmpty()) {
-            binding.containerStatusChecks.addView(TextView(this).apply {
-                text = getString(R.string.tools_status_checks_empty)
-                textSize = 13f
-                setPadding(0, 8, 0, 8)
-            })
+            binding.containerStatusChecks.addView(
+                SparkUi.meta(this, getString(R.string.tools_status_checks_empty)).apply {
+                    setPadding(0, SparkUi.dp(context, 8), 0, SparkUi.dp(context, 8))
+                }
+            )
             return
         }
         for (check in checks) {
@@ -143,11 +144,11 @@ class AdminStatusActivity : AppCompatActivity() {
                 line.append("\n")
                 line.append(getString(R.string.tools_status_check_fix, check.fix))
             }
-            binding.containerStatusChecks.addView(TextView(this).apply {
-                text = line
-                textSize = 14f
-                setPadding(0, 6, 0, 6)
-            })
+            binding.containerStatusChecks.addView(
+                SparkUi.body(this, line).apply {
+                    setPadding(0, SparkUi.dp(context, 6), 0, SparkUi.dp(context, 6))
+                }
+            )
         }
     }
 
@@ -200,12 +201,14 @@ class AdminStatusActivity : AppCompatActivity() {
     }
 
     /** Level colours that stay readable on both the light and dark surfaces. */
-    private fun levelColor(level: String): Int = when (level.lowercase()) {
-        "ok" -> Color.parseColor("#4CAF50")
-        "warn", "warning" -> Color.parseColor("#FFA726")
-        "fail", "error" -> Color.parseColor("#EF5350")
-        else -> Color.parseColor("#42A5F5")
-    }
+    private fun levelColor(level: String): Int = getColor(
+        when (level.lowercase()) {
+            "ok" -> R.color.notice_success
+            "warn", "warning" -> R.color.notice_warn
+            "fail", "error" -> R.color.notice_danger
+            else -> R.color.notice_info
+        }
+    )
 
     private fun shortenLogMessage(message: String): String {
         val singleLine = message.replace('\n', ' ').replace('\r', ' ')

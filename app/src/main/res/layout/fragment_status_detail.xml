@@ -5,6 +5,7 @@
   network / connections) so the screen is easy to compare with the API.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -12,249 +13,349 @@
         android:id="@+id/scroll_status_detail"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_s"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/space_xxl">
 
             <!-- Overview: name, status dot, uptime and process count. -->
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="wrap_content">
 
-                <View
-                    android:id="@+id/dot_detail_online"
-                    android:layout_width="10dp"
-                    android:layout_height="10dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@drawable/shape_status_dot" />
-
-                <TextView
-                    android:id="@+id/text_detail_name"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="?attr/textAppearanceHeadline6" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-                <TextView
-                    android:id="@+id/text_detail_updated"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceCaption"
-                    android:textColor="?android:attr/textColorSecondary" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                <!-- Toggles a 30s window polling every second; shows the countdown while active. -->
-                <Button
-                    android:id="@+id/button_status_detail_fast"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:minHeight="0dp"
-                    android:text="@string/status_detail_fast_refresh"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                        <View
+                            android:id="@+id/dot_detail_online"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_marginEnd="@dimen/space_s"
+                            android:background="@drawable/shape_status_dot" />
 
-            <TextView
-                android:id="@+id/text_detail_overview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceBody2" />
+                        <TextView
+                            android:id="@+id/text_detail_name"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Spark.ScreenTitle" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
-                android:background="?android:attr/listDivider" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/button_status_detail_fast"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_s"
+                            android:minHeight="@dimen/touch_target"
+                            android:text="@string/status_detail_fast_refresh" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_detail_updated"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <TextView
+                        android:id="@+id/text_detail_overview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:textAppearance="@style/TextAppearance.Spark.Body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- CPU load history. -->
-            <TextView
-                android:id="@+id/text_detail_cpu_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/status_detail_cpu"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_cpu_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.SparkLineView
-                android:id="@+id/chart_detail_cpu"
-                android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_cpu_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_cpu"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_cpu_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.SparkLineView
+                        android:id="@+id/chart_detail_cpu"
+                        android:layout_width="match_parent"
+                        android:layout_height="90dp"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Memory usage: current bar plus history. -->
-            <TextView
-                android:id="@+id/text_detail_ram_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_memory"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_ram_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.ProgressBarView
-                android:id="@+id/bar_detail_ram"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_ram_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_memory"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
 
-            <org.sparkorg.sparkmanage.ui.status.SparkLineView
-                android:id="@+id/chart_detail_ram"
-                android:layout_width="match_parent"
-                android:layout_height="70dp"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_ram_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.ProgressBarView
+                        android:id="@+id/bar_detail_ram"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s" />
+
+                    <org.sparkorg.sparkmanage.ui.status.SparkLineView
+                        android:id="@+id/chart_detail_ram"
+                        android:layout_width="match_parent"
+                        android:layout_height="70dp"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Swap: usually idle, so no chart, only the current split. -->
-            <TextView
-                android:id="@+id/text_detail_swap_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_swap"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_swap_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.ProgressBarView
-                android:id="@+id/bar_detail_swap"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_swap_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_swap"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_swap_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.ProgressBarView
+                        android:id="@+id/bar_detail_swap"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Load average: three series on one axis. -->
-            <TextView
-                android:id="@+id/text_detail_load_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_load"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_load_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.SparkLineView
-                android:id="@+id/chart_detail_load"
-                android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_load_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_load"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_load_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.SparkLineView
+                        android:id="@+id/chart_detail_load"
+                        android:layout_width="match_parent"
+                        android:layout_height="90dp"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Network throughput, both directions. -->
-            <TextView
-                android:id="@+id/text_detail_network_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_network"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_network_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.SparkLineView
-                android:id="@+id/chart_detail_network"
-                android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_network_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_network"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_network_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.SparkLineView
+                        android:id="@+id/chart_detail_network"
+                        android:layout_width="match_parent"
+                        android:layout_height="90dp"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Connections: TCP and UDP counts. -->
-            <TextView
-                android:id="@+id/text_detail_connections_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_connections"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_connections_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceCaption"
-                android:textColor="?android:attr/textColorSecondary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <org.sparkorg.sparkmanage.ui.status.SparkLineView
-                android:id="@+id/chart_detail_connections"
-                android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/text_detail_connections_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_connections"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_connections_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Meta" />
+
+                    <org.sparkorg.sparkmanage.ui.status.SparkLineView
+                        android:id="@+id/chart_detail_connections"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:layout_marginTop="@dimen/space_s" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Storage: capacity only, the used amount is intentionally omitted. -->
-            <TextView
-                android:id="@+id/text_detail_disk_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_disk"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/text_detail_disk_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceBody2" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:id="@+id/text_detail_disk_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_disk"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TextView
+                        android:id="@+id/text_detail_disk_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Spark.Body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Hardware / software key-value table. -->
-            <TextView
-                android:id="@+id/text_detail_specs_title"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/status_detail_specs"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="@dimen/space_m">
 
-            <TableLayout
-                android:id="@+id/table_detail_specs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:stretchColumns="1" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:id="@+id/text_detail_specs_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/status_detail_specs"
+                        android:textAppearance="@style/TextAppearance.Spark.SectionLabel" />
+
+                    <TableLayout
+                        android:id="@+id/table_detail_specs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:stretchColumns="1" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
 
@@ -271,7 +372,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:padding="@dimen/screen_margin"
         android:visibility="gone">
 
         <TextView
@@ -279,13 +380,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="@string/detail_load_failed" />
+            android:text="@string/detail_load_failed"
+            android:textAppearance="@style/TextAppearance.Spark.Body" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_status_detail_retry"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_l"
+            android:minHeight="@dimen/touch_target"
             android:text="@string/detail_retry" />
     </LinearLayout>
 </FrameLayout>

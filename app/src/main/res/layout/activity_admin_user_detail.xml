@@ -16,129 +16,183 @@
         android:id="@+id/toolbar_user_detail"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorSurface"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/admin_user_detail_title" />
+        app:title="@string/admin_user_detail_title"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_s"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/space_xxl">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:id="@+id/text_user_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Spark.ScreenTitle" />
+
+                    <TextView
+                        android:id="@+id/text_user_handle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <TextView
+                        android:id="@+id/text_user_meta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:textAppearance="@style/TextAppearance.Spark.Body" />
+
+                    <ProgressBar
+                        android:id="@+id/progress_user_detail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:id="@+id/text_user_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/text_user_handle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/text_user_meta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/progress_user_detail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:visibility="gone" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
                 android:text="@string/admin_user_role"
-                android:textSize="16sp" />
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <RadioGroup
-                android:id="@+id/group_user_role"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="wrap_content">
 
-                <RadioButton
-                    android:id="@+id/radio_user_role_user"
+                <RadioGroup
+                    android:id="@+id/group_user_role"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/admin_user_role_user" />
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_s"
+                    android:paddingEnd="@dimen/space_s">
 
-                <RadioButton
-                    android:id="@+id/radio_user_role_guest"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/admin_user_role_guest" />
+                    <RadioButton
+                        android:id="@+id/radio_user_role_user"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_target"
+                        android:text="@string/admin_user_role_user" />
 
-                <RadioButton
-                    android:id="@+id/radio_user_role_admin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/admin_user_role_admin" />
+                    <RadioButton
+                        android:id="@+id/radio_user_role_guest"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_target"
+                        android:text="@string/admin_user_role_guest" />
 
-            </RadioGroup>
+                    <RadioButton
+                        android:id="@+id/radio_user_role_admin"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_target"
+                        android:text="@string/admin_user_role_admin" />
+
+                </RadioGroup>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
                 android:text="@string/admin_user_permissions"
-                android:textSize="16sp" />
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <LinearLayout
-                android:id="@+id/container_permissions"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/container_permissions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/text_user_groups"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:textSize="16sp" />
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <LinearLayout
-                android:id="@+id/container_groups"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/container_groups"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
                 android:text="@string/admin_user_effective"
-                android:textSize="16sp" />
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <TextView
-                android:id="@+id/text_user_effective"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textSize="13sp" />
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/text_user_effective"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/space_l"
+                    android:textAppearance="@style/TextAppearance.Spark.Body" />
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_user_save"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_l"
+                android:minHeight="@dimen/touch_target"
                 android:text="@string/admin_save" />
 
             <com.google.android.material.button.MaterialButton
@@ -146,7 +200,8 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
                 android:text="@string/admin_user_reset_password" />
 
             <com.google.android.material.button.MaterialButton
@@ -154,7 +209,8 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
                 android:text="@string/admin_user_delete" />
 
         </LinearLayout>

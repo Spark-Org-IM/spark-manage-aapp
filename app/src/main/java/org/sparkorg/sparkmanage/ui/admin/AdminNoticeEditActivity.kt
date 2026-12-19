@@ -57,6 +57,8 @@ class AdminNoticeEditActivity : AppCompatActivity() {
             if (noticeId > 0L) View.VISIBLE else View.GONE
 
         binding.groupNoticeTarget.setOnCheckedChangeListener { _, _ -> renderTargetFields() }
+        binding.toolbarNoticeBodyZh.attach(binding.editNoticeBodyZh)
+        binding.toolbarNoticeBodyEn.attach(binding.editNoticeBodyEn)
         binding.buttonNoticeSave.setOnClickListener { save() }
         binding.buttonNoticeDelete.setOnClickListener { confirmDelete() }
 
@@ -152,8 +154,9 @@ class AdminNoticeEditActivity : AppCompatActivity() {
         if (saving) return
         val titleZh = binding.editNoticeTitleZh.text.toString().trim()
         val titleEn = binding.editNoticeTitleEn.text.toString().trim()
-        val bodyZh = binding.editNoticeBodyZh.text.toString().trim()
-        val bodyEn = binding.editNoticeBodyEn.text.toString().trim()
+        // Keep body whitespace/newlines exactly as typed; only validate on blank.
+        val bodyZh = binding.editNoticeBodyZh.text.toString()
+        val bodyEn = binding.editNoticeBodyEn.text.toString()
 
         if (titleZh.isBlank() && titleEn.isBlank()) {
             binding.editNoticeTitleZh.error = getString(R.string.admin_notice_error_title)

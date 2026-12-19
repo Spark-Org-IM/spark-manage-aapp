@@ -24,6 +24,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminTokensBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.databinding.DialogAdminTokenCreateBinding
 import org.sparkorg.sparkmanage.databinding.ItemAdminEntryBinding
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
@@ -331,16 +332,13 @@ class AdminTokensActivity : AppCompatActivity() {
             )
         }
         container.addView(
-            TextView(this).apply {
-                text = plaintext
+            SparkUi.body(this, plaintext).apply {
                 typeface = Typeface.MONOSPACE
                 setTextIsSelectable(true)
-                textSize = 16f
             }
         )
         container.addView(
-            TextView(this).apply {
-                text = warning ?: getString(R.string.tools_tokens_created_message)
+            SparkUi.meta(this, warning ?: getString(R.string.tools_tokens_created_message)).apply {
                 setPadding(0, (12 * density).toInt(), 0, 0)
             }
         )

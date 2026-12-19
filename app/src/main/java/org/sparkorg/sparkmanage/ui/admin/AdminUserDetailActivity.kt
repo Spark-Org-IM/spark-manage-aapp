@@ -21,6 +21,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminUserDetailBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.Executors
 
@@ -148,12 +149,9 @@ class AdminUserDetailActivity : AppCompatActivity() {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                setPadding(0, 8, 0, 8)
+                setPadding(0, SparkUi.dp(context, 8), 0, SparkUi.dp(context, 8))
             }
-            block.addView(TextView(this).apply {
-                text = label
-                textSize = 15f
-            })
+            block.addView(SparkUi.formLabel(this, label))
             val group = RadioGroup(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
@@ -164,7 +162,7 @@ class AdminUserDetailActivity : AppCompatActivity() {
                     id = View.generateViewId()
                     tag = state
                     text = getString(stateLabel(state))
-                    textSize = 12f
+                    setTextAppearance(R.style.TextAppearance_Spark_Meta)
                 }
                 ids.add(button.id)
                 group.addView(button)
@@ -180,25 +178,27 @@ class AdminUserDetailActivity : AppCompatActivity() {
         binding.containerGroups.removeAllViews()
         binding.textUserGroups.text = getString(R.string.admin_user_groups, groups.size)
         if (groups.isEmpty()) {
-            binding.containerGroups.addView(TextView(this).apply {
-                text = getString(R.string.admin_user_no_groups)
-                textSize = 13f
-            })
+            binding.containerGroups.addView(
+                SparkUi.body(this, getString(R.string.admin_user_no_groups))
+            )
             return
         }
         for (group in groups) {
             val granted = group.permissionStates.values.count { it == 1 || it == 2 }
             val denied = group.permissionStates.values.count { it == 4 }
-            binding.containerGroups.addView(TextView(this).apply {
-                text = getString(
-                    R.string.admin_user_group_row,
-                    group.displayName,
-                    group.name,
-                    getString(R.string.admin_user_group_meta, granted, denied)
-                )
-                textSize = 13f
-                setPadding(0, 4, 0, 4)
-            })
+            binding.containerGroups.addView(
+                SparkUi.body(
+                    this,
+                    getString(
+                        R.string.admin_user_group_row,
+                        group.displayName,
+                        group.name,
+                        getString(R.string.admin_user_group_meta, granted, denied)
+                    )
+                ).apply {
+                    setPadding(0, SparkUi.dp(context, 4), 0, SparkUi.dp(context, 4))
+                }
+            )
         }
     }
 
@@ -291,15 +291,19 @@ class AdminUserDetailActivity : AppCompatActivity() {
     }
 
     private fun showPasswordDialog() {
-        val input = EditText(this).apply {
+        val input = SparkUi.input(this).apply {
             hint = getString(R.string.admin_user_password_hint)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setSingleLine()
         }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 16, 48, 0)
+            setPadding(
+                SparkUi.dp(context, 24),
+                SparkUi.dp(context, 8),
+                SparkUi.dp(context, 24),
+                0
+            )
             addView(input)
         }
         AlertDialog.Builder(this)

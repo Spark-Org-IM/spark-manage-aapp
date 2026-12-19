@@ -24,6 +24,7 @@ import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.databinding.ActivityAdminSettingsBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.Executors
@@ -195,11 +196,11 @@ class AdminSettingsActivity : AppCompatActivity() {
         binding.containerSettings.addView(
             messageView(getString(R.string.settings_page_load_failed, message))
         )
-        val retry = Button(this).apply {
+        val retry = SparkUi.button(this, SparkUi.ButtonStyle.OUTLINED).apply {
             setText(R.string.settings_page_retry)
             setOnClickListener { load() }
         }
-        binding.containerSettings.addView(retry)
+        binding.containerSettings.addView(retry, SparkUi.formParams(this, 12))
     }
 
     private fun render(snapshot: AdminSettingsApi.Snapshot) {
@@ -222,11 +223,7 @@ class AdminSettingsActivity : AppCompatActivity() {
     }
 
     private fun addSection(spec: SectionSpec, entry: AdminSettingsApi.Entry) {
-        val card = MaterialCardView(this).apply {
-            setRadius(dp(12).toFloat())
-            setCardElevation(dp(1).toFloat())
-            setUseCompatPadding(true)
-            setContentPadding(dp(16), dp(12), dp(16), dp(12))
+        val card = SparkUi.card(this).apply {
             layoutParams = ViewGroup.MarginLayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -235,13 +232,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         val inner = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         card.addView(inner)
 
-        inner.addView(
-            TextView(this).apply {
-                setText(spec.titleRes)
-                textSize = 16f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            }
-        )
+        inner.addView(SparkUi.cardTitle(this, getString(spec.titleRes)))
 
         val entryList = entry.value?.optJSONArray("entries")
         val hasEntries = spec.key == "ntfy" && entryList != null && entryList.length() > 0
@@ -257,11 +248,8 @@ class AdminSettingsActivity : AppCompatActivity() {
             status.add(getString(R.string.settings_page_source, entry.source))
         }
         inner.addView(
-            TextView(this).apply {
-                text = status.joinToString(" · ")
-                textSize = 12f
-                setTextColor(context.getColor(android.R.color.darker_gray))
-                setPadding(0, dp(2), 0, dp(6))
+            SparkUi.meta(this, status.joinToString(" · ")).apply {
+                setPadding(0, dp(2), 0, dp(8))
             }
         )
 
@@ -280,20 +268,28 @@ class AdminSettingsActivity : AppCompatActivity() {
             setPadding(0, dp(8), 0, 0)
         }
         actions.addView(
-            MaterialButton(this).apply {
+            SparkUi.button(this).apply {
                 setText(R.string.settings_page_save)
                 setOnClickListener { saveSection(spec) }
-            }
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
         )
         actions.addView(
-            Button(this).apply {
+            SparkUi.button(this, SparkUi.ButtonStyle.TEXT).apply {
                 setText(R.string.settings_page_reset)
                 setOnClickListener { confirmReset(spec) }
-            }
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(4) }
         )
         spec.test?.let { test ->
             actions.addView(
-                Button(this).apply {
+                SparkUi.button(this, SparkUi.ButtonStyle.TEXT).apply {
                     setText(R.string.settings_page_test)
                     setOnClickListener { runTest(test) }
                 }
@@ -324,17 +320,12 @@ class AdminSettingsActivity : AppCompatActivity() {
             boolFields[id] = toggle
             block.addView(toggle)
         } else {
-            block.addView(
-                TextView(this).apply {
-                    setText(field.labelRes)
-                    textSize = 13f
-                }
-            )
+            block.addView(SparkUi.fieldLabel(this, getString(field.labelRes)))
         }
 
         when (field.type) {
             FieldType.ENUM -> {
-                val spinner = Spinner(this)
+                val spinner = SparkUi.spinner(this)
                 val adapter = ArrayAdapter(
                     this,
                     android.R.layout.simple_spinner_dropdown_item,
@@ -349,8 +340,7 @@ class AdminSettingsActivity : AppCompatActivity() {
             }
 
             FieldType.TEXT, FieldType.INT, FieldType.SECRET -> {
-                val edit = EditText(this).apply {
-                    setSingleLine(true)
+                val edit = SparkUi.input(this).apply {
                     setText(readText(entry, field.name))
                     inputType = when (field.type) {
                         FieldType.INT -> InputType.TYPE_CLASS_NUMBER
@@ -508,9 +498,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         Toast.makeText(this, getString(template, message), Toast.LENGTH_LONG).show()
     }
 
-    private fun messageView(text: String): TextView = TextView(this).apply {
-        this.text = text
-        textSize = 13f
+    private fun messageView(text: String): TextView = SparkUi.body(this, text).apply {
         setPadding(0, dp(4), 0, dp(4))
     }
 

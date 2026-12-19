@@ -643,4 +643,21 @@
     <string name="admin_forum_users_duration_30d">30 天</string>
     <string name="admin_forum_users_duration_forever">永久</string>
     <string name="admin_forum_users_reason">原因（可选）</string>
+
+    <!-- Markdown 工具条（通知正文 / 新闻描述等输入框）。 -->
+    <string name="admin_md_bold">粗体</string>
+    <string name="admin_md_italic">斜体</string>
+    <string name="admin_md_heading">标题</string>
+    <string name="admin_md_bullet">列表</string>
+    <string name="admin_md_numbered">编号列表</string>
+    <string name="admin_md_quote">引用</string>
+    <string name="admin_md_code">代码</string>
+    <string name="admin_md_link">链接</string>
+    <string name="admin_md_glyph_bold">B</string>
+    <string name="admin_md_glyph_italic">I</string>
+    <string name="admin_md_glyph_heading">H</string>
+    <string name="admin_md_glyph_bullet">•</string>
+    <string name="admin_md_glyph_numbered">1.</string>
+    <string name="admin_md_glyph_quote">❝</string>
+    <string name="admin_md_glyph_code">&lt;/&gt;</string>
 </resources>

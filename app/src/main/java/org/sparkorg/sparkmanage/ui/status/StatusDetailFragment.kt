@@ -17,6 +17,7 @@ import org.sparkorg.sparkmanage.data.KomariModels
 import org.sparkorg.sparkmanage.data.KomariRepository
 import org.sparkorg.sparkmanage.data.SettingsRepository
 import org.sparkorg.sparkmanage.databinding.FragmentStatusDetailBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -372,21 +373,9 @@ class StatusDetailFragment : Fragment() {
     private fun addSpecRow(table: TableLayout, label: String, value: String) {
         if (value.isBlank()) return
         val context = requireContext()
-        // Text colors are resolved from the theme so the table follows light /
-        // dark mode. The layout uses "?android:attr/textColorSecondary" for the
-        // same reason; the programmatic path cannot use attributes directly.
-        val labelColor = resolveTextColor(context, android.R.attr.textColorSecondary)
-        val valueColor = resolveTextColor(context, android.R.attr.textColorPrimary)
         val row = TableRow(context)
-        val labelView = TextView(context).apply {
-            text = label
-            setTextColor(labelColor)
-            textSize = SPEC_TEXT_SIZE_SP
-        }
-        val valueView = TextView(context).apply {
-            text = value
-            setTextColor(valueColor)
-            textSize = SPEC_TEXT_SIZE_SP
+        val labelView = SparkUi.meta(context, label)
+        val valueView = SparkUi.body(context, value).apply {
             typeface = Typeface.DEFAULT
             gravity = Gravity.END
         }
@@ -402,19 +391,6 @@ class StatusDetailFragment : Fragment() {
         )
     }
 
-    /** Resolves a theme color attribute to an ARGB int. */
-    private fun resolveTextColor(context: android.content.Context, attr: Int): Int {
-        val value = android.util.TypedValue()
-        return if (context.theme.resolveAttribute(attr, value, true)) {
-            if (value.resourceId != 0) {
-                androidx.core.content.ContextCompat.getColor(context, value.resourceId)
-            } else {
-                value.data
-            }
-        } else {
-            android.graphics.Color.DKGRAY
-        }
-    }
 
     /** Starts the repeating poll using the current preference. */
     private fun schedulePoll() {
@@ -518,7 +494,6 @@ class StatusDetailFragment : Fragment() {
         private const val FAST_POLL_INTERVAL_MILLIS = 1_000L
 
         /** Font size of the specs table rows, in scaled pixels. */
-        private const val SPEC_TEXT_SIZE_SP = 13f
 
         /** Online / offline indicator colors, shared with the list adapter. */
         private val ONLINE_COLOR = 0xFF43A047.toInt()

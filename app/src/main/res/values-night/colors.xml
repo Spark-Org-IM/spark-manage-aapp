@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Night palette, overridden to avoid the default Material3 dark grey.
-     "Dark" means pure black here, matching common app conventions. -->
+     "Dark" means pure black here, matching the client app. -->
 <resources>
     <color name="app_night_background">#FF000000</color>
     <color name="app_night_surface">#FF000000</color>
+    <color name="app_night_container_low">#FF0E0E0E</color>
+    <color name="app_night_container">#FF141414</color>
+    <color name="app_night_container_high">#FF1C1C1C</color>
+    <color name="app_night_container_highest">#FF242424</color>
+    <color name="app_night_outline">#FF5A5A5A</color>
+
+    <!-- Brand roles on a black background. -->
+    <color name="brand_primary">#FF9ECBFF</color>
+    <color name="brand_on_primary">#FF003258</color>
+    <color name="brand_primary_container">#FF00497D</color>
+    <color name="brand_on_primary_container">#FFD6E3FF</color>
+    <color name="brand_secondary">#FF7DD3E8</color>
+    <color name="brand_on_secondary">#FF003640</color>
+    <color name="brand_secondary_container">#FF00505F</color>
+    <color name="brand_on_secondary_container">#FFC7F0FA</color>
     <color name="app_night_on_background">#FFF2F2F2</color>
     <color name="app_night_on_surface">#FFF2F2F2</color>
     <color name="app_night_on_surface_variant">#FFB0B0B0</color>
+    <color name="app_night_outline_variant">#FF3A3F46</color>
+
+    <!-- Notice levels tuned for a dark surface. -->
+    <color name="notice_info">#60A5FA</color>
+    <color name="notice_success">#4ADE80</color>
+    <color name="notice_warn">#FBBF24</color>
+    <color name="notice_danger">#F87171</color>
+    <color name="notice_unread">#F87171</color>
 </resources>

@@ -659,4 +659,21 @@
     <string name="admin_forum_users_duration_30d">30 days</string>
     <string name="admin_forum_users_duration_forever">Permanent</string>
     <string name="admin_forum_users_reason">Reason (optional)</string>
+
+    <!-- Markdown toolbar (notice body / news description fields). -->
+    <string name="admin_md_bold">Bold</string>
+    <string name="admin_md_italic">Italic</string>
+    <string name="admin_md_heading">Heading</string>
+    <string name="admin_md_bullet">Bullet list</string>
+    <string name="admin_md_numbered">Numbered list</string>
+    <string name="admin_md_quote">Quote</string>
+    <string name="admin_md_code">Code</string>
+    <string name="admin_md_link">Link</string>
+    <string name="admin_md_glyph_bold">B</string>
+    <string name="admin_md_glyph_italic">I</string>
+    <string name="admin_md_glyph_heading">H</string>
+    <string name="admin_md_glyph_bullet">•</string>
+    <string name="admin_md_glyph_numbered">1.</string>
+    <string name="admin_md_glyph_quote">❝</string>
+    <string name="admin_md_glyph_code">&lt;/&gt;</string>
 </resources>

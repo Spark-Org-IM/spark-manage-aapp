@@ -20,6 +20,7 @@ import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.GroupApi
 import org.sparkorg.sparkmanage.databinding.ActivityGroupEditBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.util.concurrent.Executors
 
@@ -175,12 +176,9 @@ class AdminGroupEditActivity : AppCompatActivity() {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                setPadding(0, 8, 0, 8)
+                setPadding(0, SparkUi.dp(context, 8), 0, SparkUi.dp(context, 8))
             }
-            block.addView(TextView(this).apply {
-                text = label
-                textSize = 15f
-            })
+            block.addView(SparkUi.formLabel(this, label))
             val group = RadioGroup(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
@@ -191,7 +189,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                     id = View.generateViewId()
                     tag = state
                     text = getString(stateLabel(state))
-                    textSize = 12f
+                    setTextAppearance(R.style.TextAppearance_Spark_Meta)
                 }
                 ids.add(button.id)
                 group.addView(button)
@@ -235,20 +233,23 @@ class AdminGroupEditActivity : AppCompatActivity() {
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(0, 4, 0, 4)
+                setPadding(0, SparkUi.dp(context, 4), 0, SparkUi.dp(context, 4))
             }
-            val text = TextView(this).apply {
-                text = getString(
-                    R.string.admin_group_member_row, member.displayName, member.username
-                )
+            val text = SparkUi.body(
+                this,
+                getString(R.string.admin_group_member_row, member.displayName, member.username)
+            ).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
                 )
             }
+            val removeSize = resources.getDimensionPixelSize(R.dimen.touch_target)
             val remove = ImageButton(this).apply {
                 setImageResource(R.drawable.ic_delete)
                 background = null
                 contentDescription = getString(R.string.admin_group_member_remove)
+                setColorFilter(SparkUi.attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                layoutParams = LinearLayout.LayoutParams(removeSize, removeSize)
                 setOnClickListener { confirmRemove(member) }
             }
             row.addView(text)

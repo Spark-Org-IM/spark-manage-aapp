@@ -14,17 +14,17 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle"
         app:title="@string/admin_forum_flags_title" />
 
     <TextView
         android:id="@+id/text_forum_flags_filter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="16dp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/screen_margin"
+        android:textAppearance="@style/TextAppearance.Spark.Meta"
         android:visibility="gone"
         tools:text="Discussion #12" />
 
@@ -64,13 +64,14 @@
             android:visibility="gone">
 
             <TextView
+            android:textAppearance="@style/TextAppearance.Spark.Body"
                 android:id="@+id/text_forum_flags_empty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="@string/admin_forum_flags_empty" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_forum_flags_sign_in"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -78,7 +79,7 @@
                 android:text="@string/admin_forum_sign_in"
                 android:visibility="gone" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_forum_flags_retry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

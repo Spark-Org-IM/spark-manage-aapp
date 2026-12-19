@@ -14,123 +14,170 @@
         android:id="@+id/toolbar_group_edit"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorSurface"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/admin_group_edit_title" />
+        app:title="@string/admin_group_edit_title"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_s"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/space_xxl">
 
             <TextView
                 android:id="@+id/text_group_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_marginBottom="@dimen/space_s"
+                android:textAppearance="@style/TextAppearance.Spark.ScreenTitle" />
 
             <ProgressBar
                 android:id="@+id/progress_group_edit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="@dimen/space_s"
                 android:visibility="gone" />
 
-            <!-- Only visible while creating: the technical name is immutable. -->
-            <EditText
-                android:id="@+id/edit_group_name"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/admin_group_name"
-                android:inputType="text"
-                android:maxLines="1"
-                android:visibility="gone" />
+                android:layout_height="wrap_content">
 
-            <EditText
-                android:id="@+id/edit_group_label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/admin_group_label"
-                android:inputType="text"
-                android:maxLines="1" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-            <EditText
-                android:id="@+id/edit_group_description"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="top|start"
-                android:hint="@string/admin_group_description"
-                android:inputType="textMultiLine"
-                android:minLines="2" />
+                    <!-- Only visible while creating: the technical name is immutable. -->
+                    <EditText
+                        style="@style/Widget.Spark.Input"
+                        android:id="@+id/edit_group_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/admin_group_name"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:visibility="gone" />
+
+                    <EditText
+                        style="@style/Widget.Spark.Input"
+                        android:id="@+id/edit_group_label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_group_label"
+                        android:inputType="text"
+                        android:maxLines="1" />
+
+                    <EditText
+                        style="@style/Widget.Spark.Input.Multiline"
+                        android:id="@+id/edit_group_description"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_group_description"
+                        android:inputType="textMultiLine"
+                        android:minLines="2" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
                 android:text="@string/admin_group_permissions"
-                android:textSize="16sp" />
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <LinearLayout
-                android:id="@+id/container_permissions"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/container_permissions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/text_group_members"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:textSize="16sp" />
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_s"
+                android:paddingStart="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.Spark.SectionTitle" />
 
-            <LinearLayout
-                android:id="@+id/container_members"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.Card.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_height="wrap_content">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/edit_member_username"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="@string/admin_group_member_hint"
-                    android:inputType="text"
-                    android:maxLines="1" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_member_add"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/admin_group_member_add" />
+                    <LinearLayout
+                        android:id="@+id/container_members"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            style="@style/Widget.Spark.Input"
+                            android:id="@+id/edit_member_username"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="@string/admin_group_member_hint"
+                            android:inputType="text"
+                            android:maxLines="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/button_member_add"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_xs"
+                            android:minHeight="@dimen/touch_target"
+                            android:text="@string/admin_group_member_add" />
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_group_save"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_l"
+                android:minHeight="@dimen/touch_target"
                 android:text="@string/admin_save" />
 
             <com.google.android.material.button.MaterialButton
@@ -138,7 +185,8 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/space_s"
+                android:minHeight="@dimen/touch_target"
                 android:text="@string/admin_group_delete" />
 
         </LinearLayout>

@@ -29,6 +29,8 @@ import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.ContentKind
 import org.sparkorg.sparkmanage.databinding.ActivityAdminEditBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
+import org.sparkorg.sparkmanage.ui.widget.MarkdownEditorBar
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.ExecutorService
@@ -280,9 +282,10 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun addWarning() {
-        val warning = TextView(this).apply {
-            text = getString(R.string.admin_raw_fallback)
-            textSize = 13f
+        val warning = SparkUi.body(this, getString(R.string.admin_raw_fallback)).apply {
+            setTextColor(SparkUi.attrColor(this@AdminEditActivity, com.google.android.material.R.attr.colorError))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = getDrawable(R.drawable.bg_spark_input)
         }
         addToForm(warning, topMarginDp = 0)
     }
@@ -305,7 +308,7 @@ class AdminEditActivity : AppCompatActivity() {
     private fun addLanguageSection() {
         addLabel(getString(R.string.admin_field_language))
 
-        val spinner = Spinner(this)
+        val spinner = SparkUi.spinner(this)
         spinner.adapter = ArrayAdapter(
             this,
             R.layout.item_language_dropdown,
@@ -345,17 +348,20 @@ class AdminEditActivity : AppCompatActivity() {
     private fun renderLanguageFields() {
         languageContainer.removeAllViews()
         languageFields.clear()
-        for ((key, labelRes, multiline) in languageFieldSpecs()) {
-            val label = TextView(this).apply {
-                text = getString(labelRes)
-                textSize = 15f
-                setTypeface(typeface, Typeface.BOLD)
-            }
+        for (spec in languageFieldSpecs()) {
+            val label = SparkUi.formLabel(this, getString(spec.labelRes))
             languageContainer.addView(label, formParams(14))
 
-            val input = createInput(readLangValue(key), multiline, numeric = false)
-            languageContainer.addView(input, formParams(4))
-            languageFields[key] = input
+            val input = createInput(readLangValue(spec.key), spec.multiline, numeric = false)
+            if (spec.markdown) {
+                val toolbar = MarkdownEditorBar(this)
+                toolbar.attach(input)
+                languageContainer.addView(toolbar, formParams(6))
+                languageContainer.addView(input, formParams(8))
+            } else {
+                languageContainer.addView(input, formParams(4))
+            }
+            languageFields[spec.key] = input
         }
     }
 
@@ -375,7 +381,7 @@ class AdminEditActivity : AppCompatActivity() {
         addToForm(activeSwitch!!, topMarginDp = 18)
 
         addLabel(getString(R.string.admin_field_date_accuracy))
-        accuracySpinner = Spinner(this).apply {
+        accuracySpinner = SparkUi.spinner(this).apply {
             adapter = ArrayAdapter(
                 this@AdminEditActivity,
                 R.layout.item_language_dropdown,
@@ -480,19 +486,16 @@ class AdminEditActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        contactUserValue = TextView(this).apply {
-            textSize = 15f
-            text = contactUserText()
-        }
+        contactUserValue = SparkUi.body(this, contactUserText())
         row.addView(
             contactUserValue!!,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
-        row.addView(Button(this).apply {
+        row.addView(SparkUi.button(this, SparkUi.ButtonStyle.OUTLINED).apply {
             text = getString(R.string.admin_contact_user_choose)
             setOnClickListener { chooseContactUser() }
         })
-        row.addView(Button(this).apply {
+        row.addView(SparkUi.button(this, SparkUi.ButtonStyle.TEXT).apply {
             text = getString(R.string.admin_contact_user_clear)
             setOnClickListener {
                 contactUserId = 0
@@ -587,13 +590,18 @@ class AdminEditActivity : AppCompatActivity() {
 
     /** Search-as-you-type picker for editors without `users.manage`. */
     private fun showContactUserSearchDialog() {
-        val input = EditText(this).apply {
+        val input = SparkUi.input(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT
             hint = getString(R.string.admin_contact_user_search_hint)
         }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.admin_contact_user)
-            .setView(input)
+            .setView(wrap)
             .setPositiveButton(R.string.admin_contact_user_search_action, null)
             .setNeutralButton(R.string.admin_contact_user_manual_action) { _, _ ->
                 showContactUserIdDialog()
@@ -671,15 +679,20 @@ class AdminEditActivity : AppCompatActivity() {
 
     /** Fallback when ids are unavailable: type the numeric account id. */
     private fun showContactUserIdDialog() {
-        val input = EditText(this).apply {
+        val input = SparkUi.input(this, numeric = true).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             hint = getString(R.string.admin_contact_user_hint)
             setText(contactUserId.takeIf { it > 0 }?.toString().orEmpty())
         }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.admin_contact_user)
             .setMessage(R.string.admin_contact_user_manual)
-            .setView(input)
+            .setView(wrap)
             .setPositiveButton(R.string.admin_save) { _, _ ->
                 contactUserId = input.text?.toString()?.trim()?.toIntOrNull() ?: 0
                 contactUserLabel = ""
@@ -730,21 +743,22 @@ class AdminEditActivity : AppCompatActivity() {
     private data class LanguageFieldSpec(
         val key: String,
         val labelRes: Int,
-        val multiline: Boolean
+        val multiline: Boolean,
+        val markdown: Boolean = false
     )
 
     private fun languageFieldSpecs(): List<LanguageFieldSpec> = when (kind) {
         ContentKind.NEWS -> listOf(
             LanguageFieldSpec("title", R.string.admin_field_title, false),
-            LanguageFieldSpec("desc", R.string.admin_field_desc, true),
-            LanguageFieldSpec("place.desc", R.string.admin_field_place_desc, true)
+            LanguageFieldSpec("desc", R.string.admin_field_desc, true, markdown = true),
+            LanguageFieldSpec("place.desc", R.string.admin_field_place_desc, true, markdown = true)
         )
         ContentKind.CONTACT -> listOf(
             LanguageFieldSpec("title", R.string.admin_field_role, false)
         )
         ContentKind.PLATFORM -> listOf(
             LanguageFieldSpec("name", R.string.admin_field_name, false),
-            LanguageFieldSpec("desc", R.string.admin_field_description, true),
+            LanguageFieldSpec("desc", R.string.admin_field_description, true, markdown = true),
             LanguageFieldSpec("button", R.string.admin_field_button, false)
         )
     }
@@ -753,12 +767,7 @@ class AdminEditActivity : AppCompatActivity() {
     private fun languageKeys(): List<String> = languageFieldSpecs().map { it.key }
 
     private fun addLabel(text: String) {
-        val label = TextView(this).apply {
-            this.text = text
-            textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
-        }
-        addToForm(label, topMarginDp = 18)
+        addToForm(SparkUi.formLabel(this, text), topMarginDp = 18)
     }
 
     private fun addToForm(view: View, topMarginDp: Int) {
@@ -777,20 +786,8 @@ class AdminEditActivity : AppCompatActivity() {
         value: String,
         multiline: Boolean,
         numeric: Boolean
-    ): EditText = EditText(this).apply {
+    ): EditText = SparkUi.input(this, multiline = multiline, numeric = numeric).apply {
         setText(value)
-        if (numeric) {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            maxLines = 1
-        } else if (multiline) {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            gravity = Gravity.TOP or Gravity.START
-            minLines = 3
-            maxLines = 12
-        } else {
-            inputType = InputType.TYPE_CLASS_TEXT
-            maxLines = 1
-        }
     }
 
     private fun dp(value: Int): Int =
