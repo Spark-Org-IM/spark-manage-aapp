@@ -295,6 +295,7 @@ class AdminReviewsActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, SparkUi.dp(context, 6), 0, 0)
             }
+            val actionGap = SparkUi.dp(this, 8)
             actions.addView(
                 SparkUi.button(this).apply {
                     setText(R.string.tools_reviews_approve)
@@ -305,7 +306,7 @@ class AdminReviewsActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = SparkUi.dp(context, 8) }
+                ).apply { marginEnd = actionGap }
             )
             actions.addView(
                 SparkUi.button(this, SparkUi.ButtonStyle.OUTLINED).apply {
@@ -555,11 +556,13 @@ class AdminReviewsActivity : AppCompatActivity() {
         }
     )
 
-    private fun noteView(text: String): TextView =
-        SparkUi.meta(this, text).apply {
-            setPadding(SparkUi.dp(context, 4), SparkUi.dp(context, 6),
-                SparkUi.dp(context, 4), SparkUi.dp(context, 6))
+    private fun noteView(text: String): TextView {
+        val horizontal = SparkUi.dp(this, 4)
+        val vertical = SparkUi.dp(this, 6)
+        return SparkUi.meta(this, text).apply {
+            setPadding(horizontal, vertical, horizontal, vertical)
         }
+    }
 
     private fun failureMessage(result: AdminReviewApi.Result.Failed): String {
         result.code?.let { code ->

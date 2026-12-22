@@ -143,7 +143,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun newCard(key: String, meta: AdminSettingsApi.Meta): Pair<LinearLayout, LinearLayout> {
+    private fun newCard(key: String, meta: AdminSettingsApi.Meta): LinearLayout {
         val card = SparkUi.card(this).apply {
             layoutParams = ViewGroup.MarginLayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -154,7 +154,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         card.addView(inner)
         inner.addView(SparkUi.cardTitle(this, sectionTitle(key, meta.label)))
         binding.containerSettings.addView(card)
-        return Pair(card, inner)
+        return inner
     }
 
     private fun addStatus(inner: LinearLayout, meta: AdminSettingsApi.Meta, entry: AdminSettingsApi.Entry) {
@@ -183,7 +183,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         meta: AdminSettingsApi.Meta,
         entry: AdminSettingsApi.Entry
     ) {
-        val (_, inner) = newCard(key, meta)
+        val inner = newCard(key, meta)
         addStatus(inner, meta, entry)
 
         val fields = meta.fields.filter { it.name != "redirect_uri" || key != "oauth" }
@@ -362,7 +362,7 @@ class AdminSettingsActivity : AppCompatActivity() {
         meta: AdminSettingsApi.Meta,
         entry: AdminSettingsApi.Entry
     ) {
-        val (_, inner) = newCard(key, meta)
+        val inner = newCard(key, meta)
         addStatus(inner, meta, entry)
         if (key == "oauth") oauthRedirect = entry.value?.optString("redirect_uri").orEmpty()
         inner.addView(
