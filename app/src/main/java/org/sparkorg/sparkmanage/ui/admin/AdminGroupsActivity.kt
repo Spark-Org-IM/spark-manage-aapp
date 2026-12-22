@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
@@ -20,8 +21,9 @@ import java.util.concurrent.Executors
 /**
  * Lists the site's user groups (permission bundles).
  *
- * Reading and writing both need `users.manage`; the site additionally allows
- * only an admin account to write. Creation and editing happen in
+ * Reading needs `groups.view`; creating, editing and deleting need
+ * `groups.manage` (plus the group's permissions staying within the caller's
+ * own authority, checked by the server). Creation and editing happen in
  * [AdminGroupEditActivity]; deletion is confirmed here.
  */
 class AdminGroupsActivity : AppCompatActivity() {
@@ -30,6 +32,7 @@ class AdminGroupsActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var adapter: AdminGroupAdapter
+    private var canManage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +56,7 @@ class AdminGroupsActivity : AppCompatActivity() {
         binding.listGroups.layoutManager = LinearLayoutManager(this)
         binding.listGroups.adapter = adapter
         binding.fabGroupAdd.setOnClickListener { openEditor(0L) }
+        binding.fabGroupAdd.visibility = View.GONE
     }
 
     override fun onResume() {
@@ -62,6 +66,7 @@ class AdminGroupsActivity : AppCompatActivity() {
     }
 
     private fun openEditor(groupId: Long) {
+        if (!canManage) return
         startActivity(AdminGroupEditActivity.intent(this, groupId))
     }
 
@@ -69,14 +74,18 @@ class AdminGroupsActivity : AppCompatActivity() {
         binding.progressGroups.visibility = View.VISIBLE
         binding.textGroupsEmpty.visibility = View.GONE
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = GroupApi.list(this)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 binding.progressGroups.visibility = View.GONE
+                canManage = profile?.hasPermission("groups.manage") == true
+                binding.fabGroupAdd.visibility =
+                    if (canManage) View.VISIBLE else View.GONE
                 when (result) {
                     is GroupApi.Result.Ok -> {
                         val groups = result.value.groups
-                        adapter.submit(groups)
+                        adapter.submit(groups, canManage)
                         binding.textGroupsEmpty.visibility =
                             if (groups.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -98,6 +107,7 @@ class AdminGroupsActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(group: GroupApi.Group) {
+        if (!canManage) return
         AlertDialog.Builder(this)
             .setMessage(getString(R.string.admin_group_delete_confirm, group.displayName))
             .setPositiveButton(R.string.admin_delete) { _, _ -> delete(group) }

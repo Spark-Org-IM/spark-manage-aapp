@@ -26,9 +26,10 @@ import java.util.concurrent.Executors
  * Dashboard and self-check: content counts, Doctor checks and the log tail
  * from `/api/v2/status.json`.
  *
- * Any signed-in account sees the counts. `checks` and `log` need
- * `users.manage`; when the server reports `restricted: true` those sections are
- * hidden and an explanation is shown instead.
+ * Any signed-in account sees the counts (and pending review count with
+ * reviews.view). `health`, `checks` and `log` need `status.view`; when the
+ * server reports `restricted: true` those sections are hidden and an
+ * explanation is shown instead.
  */
 class AdminStatusActivity : AppCompatActivity() {
 
@@ -55,6 +56,9 @@ class AdminStatusActivity : AppCompatActivity() {
 
         // The detail sections stay out of the way until the first response
         // says the account may see them.
+        binding.textStatusPendingReviews.visibility = View.GONE
+        binding.textStatusHealthTitle.visibility = View.GONE
+        binding.cardStatusHealth.visibility = View.GONE
         binding.textStatusChecksTitle.visibility = View.GONE
         binding.containerStatusChecks.visibility = View.GONE
         binding.textStatusLogTitle.visibility = View.GONE
@@ -101,14 +105,61 @@ class AdminStatusActivity : AppCompatActivity() {
         binding.textStatusCountUsers.text = counts.users.toString()
         binding.textStatusCountOps.text = counts.ops.toString()
 
+        binding.textStatusPendingReviews.visibility =
+            visible(status.pendingReviews > 0)
+        binding.textStatusPendingReviews.text =
+            getString(R.string.tools_status_pending_reviews, status.pendingReviews)
+
         binding.textStatusRestricted.visibility = visible(status.restricted)
         val showDetails = !status.restricted
         val detailsVisibility = visible(showDetails)
         binding.textStatusChecksTitle.visibility = detailsVisibility
         binding.containerStatusChecks.visibility = detailsVisibility
+        renderHealth(if (showDetails) status.health else null)
 
         if (showDetails) renderChecks(status.checks)
         renderLog(if (showDetails) status.log else null)
+    }
+
+    private fun renderHealth(health: AdminStatusApi.Health?) {
+        val shown = health != null
+        binding.textStatusHealthTitle.visibility = visible(shown)
+        binding.cardStatusHealth.visibility = visible(shown)
+        if (health == null) return
+        val status = getString(
+            when (health.status.lowercase()) {
+                "ok" -> R.string.tools_status_health_ok
+                "degraded" -> R.string.tools_status_health_degraded
+                "down" -> R.string.tools_status_health_down
+                else -> R.string.tools_status_level_info
+            }
+        )
+        val yesNo = { value: Boolean ->
+            getString(if (value) R.string.tools_status_yes else R.string.tools_status_no)
+        }
+        val lines = listOf(
+            getString(R.string.tools_status_health_status, status),
+            getString(R.string.tools_status_health_checked, health.checkedAt),
+            getString(
+                R.string.tools_status_health_checks,
+                yesNo(health.database),
+                yesNo(health.schema),
+                yesNo(health.directories)
+            ),
+            getString(
+                R.string.tools_status_health_doctor,
+                health.doctorFails,
+                health.doctorWarns
+            ),
+            getString(
+                R.string.tools_status_health_logs,
+                health.logDays,
+                health.logFiles,
+                health.logError,
+                health.logWarn
+            )
+        )
+        binding.textStatusHealth.text = lines.joinToString("\n")
     }
 
     private fun renderChecks(checks: List<AdminStatusApi.Check>) {

@@ -9,9 +9,10 @@ import java.net.HttpURLConnection
  * Client for `GET /api/v2/status.json` (the JSON twin of the web panel's
  * dashboard page).
  *
- * Any signed-in account may call it. `checks` and `log` additionally need
- * `users.manage`; when that grant is missing the server answers
- * `restricted: true` and omits both keys, so the screen shows only the counts.
+ * Any signed-in account may call it. `checks`, `health` and `log` additionally
+ * need `status.view`; when that grant is missing the server answers
+ * `restricted: true` and omits those keys, so the screen shows only the counts.
+ * `pendingReviews` is non-zero only for accounts with `reviews.view`.
  *
  * The response is intentionally read defensively: the page is a health view,
  * and one missing section must not hide the rest. Every method blocks and must
@@ -50,10 +51,27 @@ internal object AdminStatusApi {
         val tail: List<LogEntry>
     )
 
+    /** Aggregate health badge (`Health::report(7)`). */
+    data class Health(
+        val status: String,
+        val checkedAt: String,
+        val database: Boolean,
+        val schema: Boolean,
+        val directories: Boolean,
+        val doctorFails: Int,
+        val doctorWarns: Int,
+        val logDays: Int,
+        val logFiles: Int,
+        val logError: Int,
+        val logWarn: Int
+    )
+
     /** A parsed status document. [log] is null when the server omitted it. */
     data class Status(
         val counts: Counts,
+        val pendingReviews: Int,
         val restricted: Boolean,
+        val health: Health?,
         val checks: List<Check>,
         val log: Log?
     )
@@ -90,10 +108,32 @@ internal object AdminStatusApi {
         return Result.Ok(
             Status(
                 counts = counts,
+                pendingReviews = body.optInt("pendingReviews", 0),
                 restricted = body.optBoolean("restricted", false),
+                health = parseHealth(body.optJSONObject("health")),
                 checks = parseChecks(body.optJSONArray("checks")),
                 log = parseLog(body.optJSONObject("log"))
             )
+        )
+    }
+
+    private fun parseHealth(obj: JSONObject?): Health? {
+        if (obj == null) return null
+        val checks = obj.optJSONObject("checks")
+        val doctor = obj.optJSONObject("doctor")
+        val logs = obj.optJSONObject("logs")
+        return Health(
+            status = obj.optString("status").ifBlank { "ok" },
+            checkedAt = obj.optString("checked_at"),
+            database = checks?.optBoolean("database", false) ?: false,
+            schema = checks?.optBoolean("schema", false) ?: false,
+            directories = checks?.optBoolean("directories", false) ?: false,
+            doctorFails = doctor?.optInt("fails", 0) ?: 0,
+            doctorWarns = doctor?.optInt("warns", 0) ?: 0,
+            logDays = logs?.optInt("days", 0) ?: 0,
+            logFiles = logs?.optInt("files", 0) ?: 0,
+            logError = logs?.optInt("error", 0) ?: 0,
+            logWarn = logs?.optInt("warn", 0) ?: 0
         )
     }
 

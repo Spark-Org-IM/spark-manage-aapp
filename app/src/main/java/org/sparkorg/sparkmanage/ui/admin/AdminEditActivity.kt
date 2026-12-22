@@ -21,6 +21,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import org.json.JSONArray
 import org.json.JSONObject
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminApi
 import org.sparkorg.sparkmanage.data.AdminRawResult
 import org.sparkorg.sparkmanage.data.AdminUserApi
@@ -88,6 +89,7 @@ class AdminEditActivity : AppCompatActivity() {
     private var rawComplete = true
     private var ready = false
     private var saving = false
+    private var canSave = false
     private var initialSnapshot: String? = null
 
     private lateinit var languageContainer: LinearLayout
@@ -160,6 +162,7 @@ class AdminEditActivity : AppCompatActivity() {
         }
         binding.toolbarAdminEdit.setNavigationOnClickListener { attemptExit() }
         binding.buttonAdminSave.setOnClickListener { save() }
+        loadSavePermission()
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -171,6 +174,29 @@ class AdminEditActivity : AppCompatActivity() {
         )
 
         loadRaw()
+    }
+
+    /**
+     * Creating a new slug needs `{kind}.create`, editing an existing one
+     * `{kind}.update`; the save button is hidden without the matching grant.
+     */
+    private fun loadSavePermission() {
+        val required = if (editingSlug == null) {
+            kind.createPermission
+        } else {
+            kind.updatePermission
+        }
+        binding.buttonAdminSave.visibility = View.GONE
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission(required) == true
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                canSave = allowed
+                binding.buttonAdminSave.visibility =
+                    if (allowed) View.VISIBLE else View.GONE
+            }
+        }
     }
 
     /* ── loading ──────────────────────────────────────────────────────── */
@@ -1005,7 +1031,7 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun save() {
-        if (saving) return
+        if (saving || !canSave) return
         captureAll()
 
         val slug = slugInput.text?.toString()?.trim().orEmpty()

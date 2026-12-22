@@ -13,10 +13,23 @@ import java.net.URLEncoder
  * [permission] is the account grant that allows this kind to be edited. An
  * administrator (`role == "admin"`) implicitly holds every grant.
  */
-internal enum class ContentKind(val apiName: String, val permission: String) {
-    NEWS("news", "news.edit"),
-    CONTACT("contact", "contact.edit"),
-    PLATFORM("platform", "platform.edit");
+internal enum class ContentKind(
+    val apiName: String,
+    val permission: String,
+    val viewPermission: String,
+    val createPermission: String,
+    val updatePermission: String,
+    val deletePermission: String
+) {
+    NEWS("news", "news.edit", "news.view", "news.create", "news.update", "news.delete"),
+    CONTACT(
+        "contact", "contact.edit",
+        "contact.view", "contact.create", "contact.update", "contact.delete"
+    ),
+    PLATFORM(
+        "platform", "platform.edit",
+        "platform.view", "platform.create", "platform.update", "platform.delete"
+    );
 
     companion object {
         fun fromApiName(value: String?): ContentKind? =
@@ -46,7 +59,18 @@ internal data class AdminSummary(
     val slug: String,
     val title: String,
     val priority: Int,
-    val active: Boolean?
+    val active: Boolean?,
+    val updatedAt: String = "",
+    val updatedBy: String = "",
+    val userLink: String = ""
+)
+
+/** One page of the admin content list (`/api/v2/admin/content/{kind}.json`). */
+internal data class AdminContentPage(
+    val entries: List<AdminSummary>,
+    val total: Int,
+    val hasMore: Boolean,
+    val homePicks: List<String> = emptyList()
 )
 
 /** Result of loading the raw editable payload of one entry. */
@@ -147,6 +171,77 @@ internal object AdminApi {
         }
         return result
     }
+
+    /**
+     * Loads one page from the admin content list (`GET
+     * /api/v2/admin/content/{kind}.json`, needs `{kind}.view`). Returns null
+     * when the endpoint is unavailable (older server or no view grant) so the
+     * caller can fall back to [loadIndex].
+     */
+    fun loadContentPage(
+        context: Context,
+        kind: ContentKind,
+        query: String = "",
+        active: String = "",
+        limit: Int = PAGE_SIZE,
+        offset: Int = 0
+    ): AdminContentPage? {
+        val credential = credential(context) ?: return null
+        val params = buildString {
+            append("limit=").append(limit).append("&offset=").append(offset)
+            if (query.isNotBlank()) append("&q=").append(encode(query))
+            if (active.isNotBlank()) append("&active=").append(encode(active))
+        }
+        val response = get(
+            baseUrl(context),
+            "/api/v2/admin/content/${kind.apiName}.json?$params",
+            credential
+        )
+        if (response.status !in 200..299) return null
+        val body = response.body ?: return null
+        val array = body.optJSONArray("entries") ?: return null
+        val entries = ArrayList<AdminSummary>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            val slug = item.optString("slug")
+            if (slug.isBlank()) continue
+            entries.add(
+                AdminSummary(
+                    slug = slug,
+                    title = item.optString("label").ifBlank { slug },
+                    priority = item.optInt("priority", 999),
+                    active = if (kind == ContentKind.NEWS && item.has("active")) {
+                        item.optBoolean("active", true)
+                    } else {
+                        null
+                    },
+                    updatedAt = item.optString("updated_at"),
+                    updatedBy = item.optString("updated_by"),
+                    userLink = item.optString("userLink")
+                )
+            )
+        }
+        val picks = ArrayList<String>()
+        body.optJSONArray("homePicks")?.let { picksArray ->
+            for (i in 0 until picksArray.length()) {
+                when (val value = picksArray.opt(i)) {
+                    is JSONObject -> {
+                        val slug = value.optString("slug")
+                        if (slug.isNotBlank()) picks.add(slug)
+                    }
+                    is String -> if (value.isNotBlank()) picks.add(value)
+                }
+            }
+        }
+        return AdminContentPage(
+            entries = entries,
+            total = body.optInt("total", entries.size),
+            hasMore = body.optBoolean("hasMore", false),
+            homePicks = picks
+        )
+    }
+
+    const val PAGE_SIZE = 20
 
     /* ── raw editable payload ─────────────────────────────────────────── */
 
@@ -546,5 +641,5 @@ internal object AdminApi {
         HomeUrlRepository.getHomeUrl(context).trimEnd('/')
 
     private fun encode(value: String): String =
-        URLEncoder.encode(value, "UTF-8")
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }

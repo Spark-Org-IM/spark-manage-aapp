@@ -9,6 +9,7 @@
     <string name="tools_tokens_no_scopes">无作用域</string>
     <string name="tools_tokens_status_active">有效</string>
     <string name="tools_tokens_status_revoked">已撤销</string>
+    <string name="tools_tokens_status_expired">已过期</string>
     <string name="tools_tokens_last_used">最近使用 %1$s</string>
     <string name="tools_tokens_revoke">撤销</string>
     <string name="tools_tokens_revoke_title">撤销令牌？</string>
@@ -19,6 +20,10 @@
     <string name="tools_tokens_label_hint">标签</string>
     <string name="tools_tokens_error_label">请输入标签。</string>
     <string name="tools_tokens_scopes_title">作用域</string>
+    <string name="tools_tokens_scopes_choose">选择作用域</string>
+    <string name="tools_tokens_scopes_none_selected">未选择作用域（留空表示不限制）。</string>
+    <string name="tools_tokens_scopes_selected">已选择 %1$d 个作用域</string>
+    <string name="tools_tokens_scopes_note">content.read 始终具备且无需勾选；这里只列出你当前权限范围内的作用域。</string>
     <string name="tools_tokens_scope_content_read">content.read — 读取内容</string>
     <string name="tools_tokens_scope_news_edit">news.edit — 新闻增改删</string>
     <string name="tools_tokens_scope_contact_edit">contact.edit — 联系人增改删</string>
@@ -37,4 +42,9 @@
     <string name="tools_tokens_detail_created_by">创建者：%1$s</string>
     <string name="tools_tokens_detail_created_at">创建时间：%1$s</string>
     <string name="tools_tokens_detail_revoked_at">撤销时间：%1$s</string>
+    <string name="tools_tokens_detail_expires_at">过期时间：%1$s</string>
+    <string name="tools_tokens_detail_kind">类型：%1$s</string>
+    <string name="tools_tokens_detail_usable">当前可用：%1$s</string>
+    <string name="tools_tokens_yes">是</string>
+    <string name="tools_tokens_no">否</string>
 </resources>

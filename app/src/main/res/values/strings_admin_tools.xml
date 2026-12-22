@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tools_title">Site tools</string>
-    <string name="tools_summary">Dashboard, history, search, settings, tokens, OAuth and webhooks.</string>
+    <string name="tools_summary">Dashboard, history, search, reviews, settings, tokens, OAuth and webhooks.</string>
 
     <string name="tools_status_title">Dashboard and self-check</string>
     <string name="tools_status_summary">Content counts, Doctor checks and today\'s log tail</string>
@@ -20,6 +20,9 @@
 
     <string name="tools_webhooks_title">Webhooks</string>
     <string name="tools_webhooks_summary">Inbound endpoints and outbound forwarders</string>
+
+    <string name="tools_reviews_title">Permission reviews</string>
+    <string name="tools_reviews_summary">Request review-required permissions and approve the queue</string>
 
     <string name="tools_settings_title">Site settings</string>
     <string name="tools_settings_summary">Site URL, e-mail, ntfy, registration and compatibility</string>

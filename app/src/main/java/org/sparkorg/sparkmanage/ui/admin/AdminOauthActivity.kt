@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminOauthApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -35,7 +36,8 @@ import java.util.concurrent.Executors
  * OAuth client registry: list, register and delete clients (the machine twin
  * of the web panel's OAuth page).
  *
- * Requires `tokens.manage`. Creating a confidential client returns its secret
+ * Reading needs `oauth.clients.view`, create/delete `oauth.clients.manage`
+ * (legacy `tokens.manage` expands to both). Creating a confidential client returns its secret
  * exactly once; a public client has no secret and must use PKCE S256. The
  * create dialog only sends the scope subset the server accepts
  * (`basic`, `profile`, `email`, space-separated).
@@ -48,6 +50,7 @@ class AdminOauthActivity : AppCompatActivity() {
     private lateinit var adapter: AdminOauthAdapter
 
     private var loading = false
+    private var canManage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,14 +87,17 @@ class AdminOauthActivity : AppCompatActivity() {
         binding.progressOauth.visibility = View.VISIBLE
         binding.textOauthEmpty.visibility = View.GONE
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = AdminOauthApi.list(applicationContext)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 loading = false
                 binding.progressOauth.visibility = View.GONE
+                canManage = profile?.hasPermission("oauth.clients.manage") == true
+                binding.fabOauthAdd.visibility = if (canManage) View.VISIBLE else View.GONE
                 when (result) {
                     is AdminOauthApi.Result.Ok -> {
-                        adapter.submit(result.value)
+                        adapter.submit(result.value, canManage)
                         binding.textOauthEmpty.visibility =
                             if (result.value.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -115,6 +121,7 @@ class AdminOauthActivity : AppCompatActivity() {
     /* ── delete / details ─────────────────────────────────────────────── */
 
     private fun confirmDelete(client: AdminOauthApi.Client) {
+        if (!canManage) return
         val id = client.clientId.ifBlank { getString(R.string.tools_oauth_untitled) }
         AlertDialog.Builder(this)
             .setTitle(R.string.tools_oauth_delete_title)
@@ -178,6 +185,7 @@ class AdminOauthActivity : AppCompatActivity() {
     /* ── create ───────────────────────────────────────────────────────── */
 
     private fun showCreateDialog() {
+        if (!canManage) return
         val view = DialogAdminOauthCreateBinding.inflate(layoutInflater)
         val types = listOf(
             getString(R.string.tools_oauth_type_confidential),
@@ -365,10 +373,12 @@ private class AdminOauthAdapter(
 ) : RecyclerView.Adapter<AdminOauthAdapter.Holder>() {
 
     private val items = ArrayList<AdminOauthApi.Client>()
+    private var canManage = false
 
-    fun submit(newItems: List<AdminOauthApi.Client>) {
+    fun submit(newItems: List<AdminOauthApi.Client>, manage: Boolean = canManage) {
         items.clear()
         items.addAll(newItems)
+        canManage = manage
         notifyDataSetChanged()
     }
 
@@ -384,7 +394,7 @@ private class AdminOauthAdapter(
         )
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(items[position], onDelete, onDetails)
+        holder.bind(items[position], canManage, onDelete, onDetails)
     }
 
     class Holder(
@@ -393,6 +403,7 @@ private class AdminOauthAdapter(
 
         fun bind(
             client: AdminOauthApi.Client,
+            canManage: Boolean,
             onDelete: (AdminOauthApi.Client) -> Unit,
             onDetails: (AdminOauthApi.Client) -> Unit
         ) {
@@ -404,6 +415,8 @@ private class AdminOauthAdapter(
             binding.textAdminEntrySlug.visibility =
                 if (client.redirectUri.isBlank()) View.GONE else View.VISIBLE
             binding.textAdminEntryMeta.text = oauthMeta(context, client)
+            binding.buttonAdminEntryDelete.visibility =
+                if (canManage) View.VISIBLE else View.GONE
             binding.buttonAdminEntryDelete.setOnClickListener { onDelete(client) }
             binding.root.setOnClickListener { onDetails(client) }
         }

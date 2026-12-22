@@ -162,22 +162,122 @@ internal data class AccountProfile(
     /** Absolute avatar URL, or null when the account has no avatar. */
     val avatarUrl: String? = null,
     /**
-     * Grants held by this account. Internal only: the account screen never
-     * displays them, but the drawer/admin screens use them to decide which
-     * content kinds are manageable. Administrators implicitly hold every
-     * grant, so this list may be empty for an admin.
+     * Effective granted permission ids (state 1 only). Internal only: the
+     * account screen never displays them, but the management screens use them
+     * to decide which entry points and write actions to show. Administrators
+     * implicitly hold every grant, so this list may be empty for an admin.
      */
-    val permissions: List<String> = emptyList()
+    val permissions: List<String> = emptyList(),
+    /**
+     * Permission ids whose effective state is 2 ("needs review"). A member may
+     * submit a permission review request for these ids; they never authorize.
+     */
+    val eligiblePermissions: List<String> = emptyList()
 ) {
+
+    /** Grants plus legacy parent expansion and capability implications. */
+    private val effectiveGrants: Set<String> by lazy {
+        expandGrants(permissions)
+    }
 
     /**
      * True when this account may use [permission].
      *
-     * An administrator implicitly holds every grant on the site; everyone
-     * else is limited to the explicit list returned by `/api/v2/me.json`.
+     * An administrator implicitly holds every grant on the site. Everyone else
+     * is checked against the effective grants, expanding legacy parent ids
+     * (`news.edit`, `settings.manage`, …) and capability implications (a write
+     * grant implies the matching view grant) exactly like the server's
+     * `Auth::expandScopes()` / `capabilityMap()`.
      */
     fun hasPermission(permission: String): Boolean =
-        role.equals("admin", ignoreCase = true) || permissions.contains(permission)
+        role.equals("admin", ignoreCase = true) || effectiveGrants.contains(permission)
+
+    /** True when any of [candidates] is granted (or the account is admin). */
+    fun hasAny(vararg candidates: String): Boolean =
+        candidates.any { hasPermission(it) }
+
+    /** True when the account may request a review for [permission]. */
+    fun isEligibleForReview(permission: String): Boolean =
+        eligiblePermissions.contains(permission)
+}
+
+/** Legacy parent permission → child permissions (`Auth::PARENT_CHILDREN`). */
+private val PARENT_CHILDREN: Map<String, List<String>> = mapOf(
+    "news.edit" to listOf(
+        "news.view", "news.create", "news.update", "news.delete", "history.view"
+    ),
+    "contact.edit" to listOf(
+        "contact.view", "contact.create", "contact.update", "contact.delete", "history.view"
+    ),
+    "platform.edit" to listOf(
+        "platform.view", "platform.create", "platform.update", "platform.delete", "history.view"
+    ),
+    "history.revert" to listOf("history.view"),
+    "tokens.manage" to listOf(
+        "tokens.view", "oauth.clients.view", "oauth.clients.manage"
+    ),
+    "settings.manage" to listOf(
+        "settings.site.view", "settings.site.manage",
+        "settings.sudo.view", "settings.sudo.manage",
+        "settings.links.view", "settings.links.manage",
+        "settings.errors.view", "settings.errors.manage",
+        "settings.smtp.view", "settings.smtp.manage",
+        "settings.ntfy.view", "settings.ntfy.manage",
+        "settings.oauth.view", "settings.oauth.manage",
+        "settings.registration.view", "settings.registration.manage",
+        "settings.webhooks.view", "settings.webhooks.manage",
+        "settings.experimental.view", "settings.experimental.manage",
+        "settings.legacy.view", "settings.legacy.manage",
+        "notices.view", "notices.manage",
+        "webhooks.view", "webhooks.manage",
+        "cache.view", "cache.manage",
+        "scheduler.view"
+    ),
+    "users.manage" to listOf(
+        "users.view", "users.create", "users.write", "users.delete", "users.avatar",
+        "groups.view", "logs.view", "logs.ack", "status.view", "history.view"
+    )
+)
+
+/**
+ * Expands granted ids through parent → child rules and capability
+ * implications, mirroring the server's live authorization.
+ */
+private fun expandGrants(granted: List<String>): Set<String> {
+    val set = HashSet<String>(granted)
+    var changed = true
+    while (changed) {
+        changed = false
+        for ((parent, children) in PARENT_CHILDREN) {
+            if (!set.contains(parent)) continue
+            for (child in children) {
+                if (set.add(child)) changed = true
+            }
+        }
+        // Capability implications: a write/manage grant implies its read/view.
+        for (source in set.toList()) {
+            val targets = ArrayList<String>()
+            for (kind in listOf("news", "contact", "platform")) {
+                if (source == "$kind.create" || source == "$kind.update" || source == "$kind.delete") {
+                    targets.add("$kind.view")
+                }
+            }
+            if (source.endsWith(".manage")) {
+                val view = source.substring(0, source.length - ".manage".length) + ".view"
+                targets.add(view)
+            }
+            if (source == "logs.ack") targets.add("logs.view")
+            if (source == "users.create" || source == "users.write" || source == "users.delete" ||
+                source == "users.avatar" || source == "users.role" || source == "users.grants"
+            ) {
+                targets.add("users.view")
+            }
+            for (target in targets) {
+                if (set.add(target)) changed = true
+            }
+        }
+    }
+    return set
 }
 
 /** Outcome of an [AccountBackend.signIn] attempt. */

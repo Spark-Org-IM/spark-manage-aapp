@@ -11,6 +11,7 @@ import java.net.URL
  *
  *   list:   GET  /api/v2/groups.json            → {groups, permissions}
  *   one:    GET  /api/v2/groups/{id}.json       → {group, permissions}
+ *   cands:  GET  /api/v2/groups/{id}/candidates.json → {id, candidates, canManage}
  *   create: POST /api/v2/groups/create
  *   save:   POST /api/v2/groups/{id}/save       (label/description/permissionStates)
  *
@@ -21,7 +22,9 @@ import java.net.URL
  *   delete: POST /api/v2/groups/{id}/delete
  *   member: POST /api/v2/groups/{id}/members/add|remove  {username}
  *
- * Reading needs `users.manage`; writes are admin-only. Every call carries the
+ * Reading needs `groups.view`, writing needs `groups.manage` and the group's
+ * permissions must be within the caller's own authority (the server reports
+ * `canManage` per group candidates call). Every call carries the
  * stored home-site credential (personal token as Bearer, or a legacy cookie),
  * and every method blocks, so call it off the main thread.
  */
@@ -76,6 +79,19 @@ internal object GroupApi {
         val permissions: Map<String, String>
     )
 
+    /** A candidate account that can be added to a group. */
+    data class Candidate(
+        val username: String,
+        val displayName: String,
+        val role: String
+    )
+
+    /** Member candidates plus whether the caller may manage this group. */
+    data class Candidates(
+        val candidates: List<Candidate>,
+        val canManage: Boolean
+    )
+
     sealed class Result<out T> {
         data class Ok<T>(val value: T) : Result<T>()
         object Unauthorized : Result<Nothing>()
@@ -106,6 +122,29 @@ internal object GroupApi {
         return Result.Ok(
             Detail(parseGroup(group), parsePermissions(body.optJSONObject("permissions")))
         )
+    }
+
+    fun candidates(context: Context, id: Long): Result<Candidates> {
+        val credential = credential(context) ?: return Result.Unauthorized
+        val response = request(
+            context, "GET", "/api/v2/groups/$id/candidates.json", null, credential
+        )
+        if (!response.isSuccess) return failure(response)
+        val body = response.body ?: return Result.Failed(response.status, null)
+        val array = body.optJSONArray("candidates") ?: JSONArray()
+        val list = ArrayList<Candidate>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            list.add(
+                Candidate(
+                    username = item.optString("username"),
+                    displayName = item.optString("display_name")
+                        .ifBlank { item.optString("username") },
+                    role = item.optString("role")
+                )
+            )
+        }
+        return Result.Ok(Candidates(list, body.optBoolean("canManage", false)))
     }
 
     fun create(

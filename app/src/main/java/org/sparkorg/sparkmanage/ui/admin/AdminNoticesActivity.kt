@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
@@ -21,8 +22,9 @@ import java.util.concurrent.Executors
 /**
  * Notice centre: list, create, edit and delete administrator notices.
  *
- * Requires the home-site `settings.manage` grant (the server enforces it as
- * well). The entry point on the hub is hidden for accounts without it.
+ * Reading needs `notices.view`, writing needs `notices.manage` (legacy
+ * `settings.manage` expands to both). The entry point on the hub is hidden
+ * for accounts without the view grant.
  */
 class AdminNoticesActivity : AppCompatActivity() {
 
@@ -30,6 +32,7 @@ class AdminNoticesActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var adapter: AdminNoticeAdapter
+    private var canManage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +62,7 @@ class AdminNoticesActivity : AppCompatActivity() {
     }
 
     private fun openEditor(id: Long) {
+        if (!canManage) return
         startActivity(AdminNoticeEditActivity.intent(this, id))
     }
 
@@ -66,15 +70,18 @@ class AdminNoticesActivity : AppCompatActivity() {
         if (!fromSwipe) binding.progressNotices.visibility = View.VISIBLE
         binding.textNoticesEmpty.visibility = View.GONE
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = NoticeAdminApi.list(applicationContext)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 binding.progressNotices.visibility = View.GONE
                 binding.swipeNotices.isRefreshing = false
+                canManage = profile?.hasPermission("notices.manage") == true
+                binding.fabNoticeAdd.visibility = if (canManage) View.VISIBLE else View.GONE
                 when (result) {
                     is NoticeAdminApi.Result.Ok -> {
                         val notices = result.value
-                        adapter.submit(notices)
+                        adapter.submit(notices, canManage)
                         binding.textNoticesEmpty.visibility =
                             if (notices.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -96,6 +103,7 @@ class AdminNoticesActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(notice: NoticeAdminApi.Notice) {
+        if (!canManage) return
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.admin_notice_delete_title, notice.title))
             .setMessage(R.string.admin_notice_delete_message)

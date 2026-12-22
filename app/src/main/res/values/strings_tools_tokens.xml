@@ -9,6 +9,7 @@
     <string name="tools_tokens_no_scopes">No scopes</string>
     <string name="tools_tokens_status_active">active</string>
     <string name="tools_tokens_status_revoked">revoked</string>
+    <string name="tools_tokens_status_expired">expired</string>
     <string name="tools_tokens_last_used">last used %1$s</string>
     <string name="tools_tokens_revoke">Revoke</string>
     <string name="tools_tokens_revoke_title">Revoke token?</string>
@@ -19,6 +20,10 @@
     <string name="tools_tokens_label_hint">Label</string>
     <string name="tools_tokens_error_label">Enter a label.</string>
     <string name="tools_tokens_scopes_title">Scopes</string>
+    <string name="tools_tokens_scopes_choose">Choose scopes</string>
+    <string name="tools_tokens_scopes_none_selected">No scopes selected (token has no narrowing / empty = none).</string>
+    <string name="tools_tokens_scopes_selected">%1$d scope(s) selected</string>
+    <string name="tools_tokens_scopes_note">content.read is always available and cannot be narrowed. Only scopes within your own permissions are listed.</string>
     <string name="tools_tokens_scope_content_read">content.read — read content</string>
     <string name="tools_tokens_scope_news_edit">news.edit — create and edit news</string>
     <string name="tools_tokens_scope_contact_edit">contact.edit — create and edit contacts</string>
@@ -37,4 +42,9 @@
     <string name="tools_tokens_detail_created_by">Created by: %1$s</string>
     <string name="tools_tokens_detail_created_at">Created: %1$s</string>
     <string name="tools_tokens_detail_revoked_at">Revoked: %1$s</string>
+    <string name="tools_tokens_detail_expires_at">Expires: %1$s</string>
+    <string name="tools_tokens_detail_kind">Kind: %1$s</string>
+    <string name="tools_tokens_detail_usable">Usable: %1$s</string>
+    <string name="tools_tokens_yes">yes</string>
+    <string name="tools_tokens_no">no</string>
 </resources>

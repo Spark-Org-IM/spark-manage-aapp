@@ -10,14 +10,16 @@ import java.net.URLEncoder
  * Client for the site's user-management API (0.8.0+/0.9.0+ twins of the
  * `/admin/users` panel page).
  *
- *   list:     GET  /api/v2/users.json?limit=&offset=
+ *   list:     GET  /api/v2/users.json?q=&role=&limit=&offset=
  *   one:      GET  /api/v2/users/{username}.json
  *   create:   POST /api/v2/users/create
  *   password: POST /api/v2/users/{username}/password
  *   role:     POST /api/v2/users/{username}/role
  *   delete:   POST /api/v2/users/{username}/delete
  *
- * Reads need `users.manage`; role/role-grant changes are admin-only and the
+ * Reads need `users.view`; create/write/delete/role/grants are separate
+ * grants (`users.create`, `users.write`, `users.delete`, `users.role`,
+ * `users.grants`) and role/role-grant changes remain admin-only; and the
  * server enforces the same guards as the web panel (no self-demotion, last
  * admin protected, non-admins cannot touch admins). Permissions use the
  * four-state model introduced in 0.9.0:
@@ -43,7 +45,9 @@ internal object AdminUserApi {
         val avatar: String?,
         val email: String?,
         val createdAt: String,
-        val lastLoginAt: String?
+        val lastLoginAt: String?,
+        val lastSeenAt: String? = null,
+        val groupNames: List<String> = emptyList()
     )
 
     /** One group membership as shown on the user detail. */
@@ -97,12 +101,20 @@ internal object AdminUserApi {
     fun list(
         context: Context,
         limit: Int = PAGE_SIZE,
-        offset: Int = 0
+        offset: Int = 0,
+        query: String = "",
+        role: String = ""
     ): Result<Page> {
         val credential = AdminApi.credential(context) ?: return Result.Unauthorized
+        val params = buildString {
+            append("limit=").append(limit)
+            append("&offset=").append(offset)
+            if (query.isNotBlank()) append("&q=").append(encode(query))
+            if (role.isNotBlank()) append("&role=").append(encode(role))
+        }
         val response = AdminApi.get(
             AdminApi.baseUrl(context),
-            "/api/v2/users.json?limit=$limit&offset=$offset",
+            "/api/v2/users.json?$params",
             credential
         )
         if (!response.isSuccess) return failure(response)
@@ -261,8 +273,30 @@ internal object AdminUserApi {
         avatar = obj.optString("avatar").takeIf { it.isNotBlank() },
         email = obj.optString("email").takeIf { it.isNotBlank() },
         createdAt = obj.optString("created_at"),
-        lastLoginAt = obj.optString("last_login_at").takeIf { it.isNotBlank() }
+        lastLoginAt = obj.optString("last_login_at").takeIf { it.isNotBlank() },
+        lastSeenAt = obj.optString("last_seen_at").takeIf { it.isNotBlank() },
+        groupNames = parseGroupNames(obj)
     )
+
+    /** `group_names` is a comma-separated string (or array on newer twins). */
+    private fun parseGroupNames(obj: JSONObject): List<String> {
+        val out = ArrayList<String>()
+        val array = obj.optJSONArray("group_names")
+        if (array != null) {
+            for (i in 0 until array.length()) {
+                val name = array.optString(i).trim()
+                if (name.isNotBlank()) out.add(name)
+            }
+            return out
+        }
+        val raw = obj.optString("group_names")
+        if (raw.isBlank() || raw == "null") return emptyList()
+        for (part in raw.split(',')) {
+            val name = part.trim()
+            if (name.isNotBlank()) out.add(name)
+        }
+        return out
+    }
 
     private fun parseDetail(obj: JSONObject): UserDetail = UserDetail(
         username = obj.optString("username"),

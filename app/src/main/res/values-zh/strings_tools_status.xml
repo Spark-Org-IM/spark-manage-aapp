@@ -8,7 +8,19 @@
     <string name="tools_status_forbidden">当前账号无权查看仪表盘。</string>
     <string name="tools_status_failed">无法加载仪表盘：%1$s</string>
     <string name="tools_status_network_error">无法连接到服务器，请检查网络。</string>
-    <string name="tools_status_restricted">当前账号没有 users.manage，自检与日志不可见。</string>
+    <string name="tools_status_restricted">当前账号没有 status.view，健康详情、自检与日志不可见。</string>
+    <string name="tools_status_pending_reviews">待审核权限申请：%1$d</string>
+    <string name="tools_status_health_title">健康状态</string>
+    <string name="tools_status_health_status">状态：%1$s</string>
+    <string name="tools_status_health_checked">检查时间：%1$s</string>
+    <string name="tools_status_health_checks">数据库：%1$s · 表结构：%2$s · 运行目录：%3$s</string>
+    <string name="tools_status_health_doctor">Doctor：%1$d 项失败 · %2$d 项警告</string>
+    <string name="tools_status_health_logs">最近 %1$d 天：%2$d 个文件 · %3$d 条错误 · %4$d 条警告</string>
+    <string name="tools_status_health_ok">正常</string>
+    <string name="tools_status_health_degraded">降级</string>
+    <string name="tools_status_health_down">不可用</string>
+    <string name="tools_status_yes">是</string>
+    <string name="tools_status_no">否</string>
 
     <string name="tools_status_counts_title">内容计数</string>
     <string name="tools_status_count_news">新闻</string>

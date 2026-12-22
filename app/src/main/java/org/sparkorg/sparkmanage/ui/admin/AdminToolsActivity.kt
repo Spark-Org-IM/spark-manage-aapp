@@ -58,6 +58,9 @@ class AdminToolsActivity : AppCompatActivity() {
         bind(binding.rowToolWebhooks, R.string.tools_webhooks_title, R.string.tools_webhooks_summary) {
             startActivity(Intent(this, AdminWebhooksActivity::class.java))
         }
+        bind(binding.rowToolReviews, R.string.tools_reviews_title, R.string.tools_reviews_summary) {
+            startActivity(Intent(this, AdminReviewsActivity::class.java))
+        }
         bind(binding.rowToolSettings, R.string.tools_settings_title, R.string.tools_settings_summary) {
             startActivity(Intent(this, AdminSettingsActivity::class.java))
         }
@@ -80,24 +83,42 @@ class AdminToolsActivity : AppCompatActivity() {
     }
 
     /**
-     * `history.revert` gates history, `tokens.manage` tokens/OAuth and
-     * `settings.manage` the site settings plus webhook registry.
+     * Fine-grained site 0.20 gates (legacy parents expand in [AccountProfile]):
+     * status.view, history.view, tokens.view, oauth.clients.view,
+     * webhooks.view, any settings.<key>.view and login for search/reviews.
      */
     private fun refreshPermissions() {
         executor.execute {
             val profile = AccountRepository.loadProfile(applicationContext, "home")
-            val canHistory = profile?.hasPermission("history.revert") == true
-            val canTokens = profile?.hasPermission("tokens.manage") == true
-            val canSettings = profile?.hasPermission("settings.manage") == true
+            val signedIn = profile != null
+            val canStatus = profile?.hasPermission("status.view") == true
+            val canHistory = profile?.hasPermission("history.view") == true
+            val canTokens = profile?.hasPermission("tokens.view") == true
+            val canOauth = profile?.hasPermission("oauth.clients.view") == true
+            val canWebhooks = profile?.hasPermission("webhooks.view") == true
+            val canSettings = profile?.hasAny(*SETTINGS_VIEW_PERMISSIONS) == true
             handler.post {
                 if (isFinishing || isDestroyed) return@post
+                binding.rowToolStatus.root.visibility = visible(canStatus)
+                binding.rowToolSearch.root.visibility = visible(signedIn)
                 binding.rowToolHistory.root.visibility = visible(canHistory)
                 binding.rowToolTokens.root.visibility = visible(canTokens)
-                binding.rowToolOauth.root.visibility = visible(canTokens)
-                binding.rowToolWebhooks.root.visibility = visible(canSettings)
+                binding.rowToolOauth.root.visibility = visible(canOauth)
+                binding.rowToolWebhooks.root.visibility = visible(canWebhooks)
+                binding.rowToolReviews.root.visibility = visible(signedIn)
                 binding.rowToolSettings.root.visibility = visible(canSettings)
             }
         }
+    }
+
+    private companion object {
+        val SETTINGS_VIEW_PERMISSIONS = arrayOf(
+            "settings.site.view", "settings.sudo.view", "settings.links.view",
+            "settings.errors.view", "settings.smtp.view", "settings.ntfy.view",
+            "settings.oauth.view", "settings.registration.view",
+            "settings.webhooks.view", "settings.experimental.view",
+            "settings.legacy.view"
+        )
     }
 
     private fun visible(shown: Boolean): Int =

@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminHistoryApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -32,7 +33,8 @@ import java.util.concurrent.Executors
  * two revert choices; the whole-content reset is called what it is, because it
  * discards every later change. User operations are read-only.
  *
- * Requires `history.revert`; the server enforces it as well.
+ * Reading needs `history.view`, reverting `history.revert` (legacy
+ * `history.revert` expands to `history.view`); the server enforces both.
  */
 class AdminHistoryActivity : AppCompatActivity() {
 
@@ -47,6 +49,7 @@ class AdminHistoryActivity : AppCompatActivity() {
     private var hasMore = false
     private var loadedEntity = ""
     private var loadedQuery = ""
+    private var canRevert = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,6 +93,14 @@ class AdminHistoryActivity : AppCompatActivity() {
         }
         binding.buttonHistoryMore.setOnClickListener { loadMore() }
 
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission("history.revert") == true
+            handler.post {
+                if (isFinishing || isDestroyed) return@post
+                canRevert = allowed
+            }
+        }
         load()
     }
 
@@ -232,7 +243,7 @@ class AdminHistoryActivity : AppCompatActivity() {
             .setTitle(getString(R.string.tools_history_detail_title, entry.id))
             .setMessage(text)
             .setPositiveButton(R.string.tools_history_close, null)
-        if (entry.isRevertable) {
+        if (canRevert && entry.isRevertable) {
             builder.setNegativeButton(R.string.tools_history_revert_entry) { _, _ ->
                 confirmRevert(entry, entryOnly = true)
             }
@@ -276,7 +287,7 @@ class AdminHistoryActivity : AppCompatActivity() {
     }
 
     private fun performRevert(id: Long, entryOnly: Boolean) {
-        if (busy) return
+        if (busy || !canRevert) return
         busy = true
         binding.progressHistory.visibility = View.VISIBLE
         binding.buttonHistorySearch.isEnabled = false

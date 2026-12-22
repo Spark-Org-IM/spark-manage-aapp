@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountProfile
 import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminApi
 import org.sparkorg.sparkmanage.data.AdminSiteConfig
@@ -31,9 +32,10 @@ import java.util.concurrent.Executors
 /**
  * Management screen for the home site.
  *
- * The visible tabs are derived from the signed-in account's live grants: an
- * administrator sees all three content kinds, an editor with `news.edit` (for
- * example) sees only News. The site language list is loaded from
+ * The visible tabs are derived from the signed-in account's live grants: a
+ * tab needs the kind's view grant (legacy `news.edit` expands to its granular
+ * grants), the FAB needs create, row taps need update and delete buttons need
+ * delete. An administrator sees all three content kinds. The site language list is loaded from
  * `/api/v2/site.json`, so nothing here assumes a fixed language pair.
  *
  * The list itself is the public v2 index (which already carries `priority` and
@@ -55,6 +57,7 @@ class AdminActivity : AppCompatActivity() {
     private var siteConfig: AdminSiteConfig? = null
     private var allowedKinds: List<ContentKind> = emptyList()
     private var selectedKind: ContentKind? = null
+    private var profile: AccountProfile? = null
 
     /** Drops a list response that arrived after the user switched tabs. */
     private var listGeneration = 0
@@ -104,7 +107,10 @@ class AdminActivity : AppCompatActivity() {
         binding.listAdmin.layoutManager = LinearLayoutManager(this)
         binding.listAdmin.adapter = adapter
         binding.fabAdminAdd.setOnClickListener {
-            selectedKind?.let { openEditor(slug = null) }
+            val kind = selectedKind ?: return@setOnClickListener
+            if (profile?.hasPermission(kind.createPermission) == true) {
+                openEditor(slug = null)
+            }
         }
 
         loadIdentityAndSite()
@@ -135,7 +141,10 @@ class AdminActivity : AppCompatActivity() {
                     showMessageAndFinish(getString(R.string.admin_no_site))
                     return@post
                 }
-                val kinds = ContentKind.values().filter { profile.hasPermission(it.permission) }
+                this@AdminActivity.profile = profile
+                val kinds = ContentKind.values().filter {
+                    profile.hasPermission(it.viewPermission)
+                }
                 if (kinds.isEmpty()) {
                     showMessageAndFinish(getString(R.string.admin_no_permission))
                     return@post
@@ -162,6 +171,7 @@ class AdminActivity : AppCompatActivity() {
                 override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
                     selectedKind = tab.tag as? ContentKind
                     updateHomeNewsMenu()
+                    updateEntryPermissions()
                     loadList()
                 }
 
@@ -176,19 +186,33 @@ class AdminActivity : AppCompatActivity() {
         )
         selectedKind = allowedKinds.first()
         updateHomeNewsMenu()
+        updateEntryPermissions()
         loadList()
     }
 
-    /** The home-news picker only makes sense while the News tab is active. */
+    /** The home-news picker makes sense on News and needs update permission. */
     private fun updateHomeNewsMenu() {
         binding.toolbarAdmin.menu
             .findItem(R.id.action_admin_home_news)
-            ?.isVisible = selectedKind == ContentKind.NEWS
+            ?.isVisible = selectedKind == ContentKind.NEWS &&
+            profile?.hasPermission("news.update") == true
+    }
+
+    /** FAB (create) and row actions (update/delete) follow the kind's grants. */
+    private fun updateEntryPermissions() {
+        val kind = selectedKind ?: return
+        val owner = profile
+        val canCreate = owner?.hasPermission(kind.createPermission) == true
+        val canUpdate = owner?.hasPermission(kind.updatePermission) == true
+        val canDelete = owner?.hasPermission(kind.deletePermission) == true
+        binding.fabAdminAdd.visibility = if (canCreate) View.VISIBLE else View.GONE
+        adapter.setPermissions(canUpdate, canDelete)
     }
 
     /** Opens the pinned-news editor (requires `news.edit`, enforced upstream). */
     private fun openHomeNewsPicker() {
         if (selectedKind != ContentKind.NEWS) return
+        if (profile?.hasPermission("news.update") != true) return
         homeNewsLauncher.launch(Intent(this, AdminHomeNewsActivity::class.java))
     }
 
@@ -201,16 +225,43 @@ class AdminActivity : AppCompatActivity() {
         binding.textAdminEmpty.visibility = View.GONE
 
         executor.execute {
-            val language = config.displayLanguage(
-                SiteApi.apiLanguage(applicationContext)
-            )
-            val items = AdminApi.loadIndex(applicationContext, kind, language)
+            // Prefer the admin content list (carries view permission, totals,
+            // updated_at/by and home picks). Fall back to the public index for
+            // older servers; labels there follow the requested language.
+            val adminEntries = ArrayList<AdminSummary>()
+            var offset = 0
+            var adminAvailable = true
+            var pinned = emptyList<String>()
+            var pageCount = 0
+            while (pageCount < 50) {
+                val page = AdminApi.loadContentPage(
+                    applicationContext,
+                    kind,
+                    limit = 100,
+                    offset = offset
+                )
+                if (page == null) {
+                    adminAvailable = adminEntries.isNotEmpty() || offset == 0
+                    break
+                }
+                adminEntries.addAll(page.entries)
+                if (kind == ContentKind.NEWS) pinned = page.homePicks
+                if (!page.hasMore || page.entries.isEmpty()) break
+                offset += page.entries.size
+                pageCount++
+            }
+            val items = if (adminAvailable && adminEntries.isNotEmpty()) {
+                adminEntries
+            } else {
+                val language = config.displayLanguage(
+                    SiteApi.apiLanguage(applicationContext)
+                )
+                AdminApi.loadIndex(applicationContext, kind, language)
+            }
             // News is grouped by the home-page picks plus active state. The
             // other kinds stay a flat list.
-            val pinned = if (kind == ContentKind.NEWS) {
-                AdminApi.loadHomePicks(applicationContext)
-            } else {
-                emptyList()
+            if (kind == ContentKind.NEWS && pinned.isEmpty() && adminEntries.isEmpty()) {
+                pinned = AdminApi.loadHomePicks(applicationContext)
             }
             mainHandler.post {
                 if (isFinishing || isDestroyed || generation != listGeneration) return@post
@@ -284,6 +335,8 @@ class AdminActivity : AppCompatActivity() {
     /** Opens the editor for [slug], or the create form when it is null. */
     private fun openEditor(slug: String?) {
         val kind = selectedKind ?: return
+        val required = if (slug == null) kind.createPermission else kind.updatePermission
+        if (profile?.hasPermission(required) != true) return
         val config = siteConfig ?: return
         val intent = Intent(this, AdminEditActivity::class.java).apply {
             putExtra(AdminEditActivity.EXTRA_KIND, kind.apiName)
@@ -297,6 +350,7 @@ class AdminActivity : AppCompatActivity() {
     /** Confirms, then deletes [item] and refreshes the list. */
     private fun confirmDelete(item: AdminSummary) {
         val kind = selectedKind ?: return
+        if (profile?.hasPermission(kind.deletePermission) != true) return
         val title = item.title.ifBlank { item.slug }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.admin_delete_title, title))

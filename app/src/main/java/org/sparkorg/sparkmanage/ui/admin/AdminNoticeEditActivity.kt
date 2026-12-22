@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
@@ -33,6 +34,7 @@ class AdminNoticeEditActivity : AppCompatActivity() {
 
     private var noticeId: Long = 0L
     private var saving = false
+    private var canManage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +63,18 @@ class AdminNoticeEditActivity : AppCompatActivity() {
         binding.toolbarNoticeBodyEn.attach(binding.editNoticeBodyEn)
         binding.buttonNoticeSave.setOnClickListener { save() }
         binding.buttonNoticeDelete.setOnClickListener { confirmDelete() }
+        binding.buttonNoticeSave.visibility = View.GONE
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission("notices.manage") == true
+            handler.post {
+                if (isFinishing || isDestroyed) return@post
+                canManage = allowed
+                binding.buttonNoticeSave.visibility =
+                    if (allowed) View.VISIBLE else View.GONE
+                if (!allowed) finish()
+            }
+        }
 
         if (noticeId > 0L) {
             // A multi-target notice is stored as one row per account; the
@@ -151,7 +165,7 @@ class AdminNoticeEditActivity : AppCompatActivity() {
     /* ── save / delete ─────────────────────────────────────────────────── */
 
     private fun save() {
-        if (saving) return
+        if (saving || !canManage) return
         val titleZh = binding.editNoticeTitleZh.text.toString().trim()
         val titleEn = binding.editNoticeTitleEn.text.toString().trim()
         // Keep body whitespace/newlines exactly as typed; only validate on blank.
@@ -248,6 +262,7 @@ class AdminNoticeEditActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete() {
+        if (!canManage) return
         AlertDialog.Builder(this)
             .setMessage(R.string.admin_notice_delete_message)
             .setPositiveButton(R.string.admin_delete) { _, _ -> delete() }

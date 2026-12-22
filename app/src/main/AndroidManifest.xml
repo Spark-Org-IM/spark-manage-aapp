@@ -139,6 +139,9 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminReviewsActivity"
+            android:exported="false" />
+        <activity
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminSettingsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

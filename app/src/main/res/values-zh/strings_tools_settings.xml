@@ -54,4 +54,61 @@
     <string name="settings_page_f_errors_405">方法不对（405）</string>
     <string name="settings_page_f_errors_419">CSRF 校验失败（419）</string>
     <string name="settings_page_f_errors_500">其他未捕获异常（500）</string>
+
+    <string name="settings_page_section_sudo">Sudo 验证等级</string>
+    <string name="settings_page_section_links">页脚链接</string>
+    <string name="settings_page_section_oauth">OAuth 第三方登录</string>
+    <string name="settings_page_section_webhooks">出站地址与内网访问</string>
+    <string name="settings_page_need_title">必须达到的积分要求</string>
+    <string name="settings_page_readonly">只读：当前账号无权管理这一项。</string>
+    <string name="settings_page_no_fields">该项没有可编辑字段。</string>
+    <string name="settings_page_field_invalid">“%1$s”需要填写有效数字。</string>
+    <string name="settings_page_severity_danger">危险</string>
+    <string name="settings_page_severity_warning">警告</string>
+    <string name="settings_page_f_sudo_password">密码</string>
+    <string name="settings_page_f_sudo_totp">两步验证码</string>
+    <string name="settings_page_f_sudo_email">邮箱验证码</string>
+    <string name="settings_page_f_sudo_passkey">通行密钥</string>
+    <string name="settings_page_f_sudo_app">手机 App 批准</string>
+    <string name="settings_page_f_sudo_gpg">PGP 签名</string>
+    <string name="settings_page_f_sudo_oauth">OAuth 登录</string>
+    <string name="settings_page_f_sudo_need_no2fa">无 2FA 登录时 sudo 所需积分</string>
+    <string name="settings_page_f_sudo_need_2fa">2FA 登录时 sudo 所需积分</string>
+    <string name="settings_page_f_sudo_need_policy">安全设置类操作所需积分</string>
+    <string name="settings_page_f_links_status_url">服务状态页地址（留空 = 内置地址）</string>
+    <string name="settings_page_f_links_extra">额外页脚链接（每行一个：标题|URL）</string>
+    <string name="settings_page_f_webhooks_admin_allow_private">管理员可访问内网地址</string>
+    <string name="settings_page_f_webhooks_user_allow_hosts">普通用户可用的内网地址（每行一个）</string>
+    <string name="settings_page_f_oauth_redirect_uri">旧版回调地址（兼容保留）</string>
+    <string name="settings_page_ntfy_add">添加推送目标</string>
+    <string name="settings_page_ntfy_entries_intro">每个目标独立配置服务器 / 主题 / 令牌，并选择要接收的级别。令牌留空 = 保持原值；全空行保存即删除；级别一个都不勾 = 订阅全部级别。</string>
+    <string name="settings_page_oauth_entries_intro">每行一个提供商。Client Secret 留空 = 保留原值；回调地址 = 全局站点地址 + /oauth/callback/{id}，id 留空会在保存时按名称生成。</string>
+    <string name="settings_page_entry_id">标识：%1$s</string>
+    <string name="settings_page_entry_id_new">标识：保存后生成</string>
+    <string name="settings_page_entry_name">名称</string>
+    <string name="settings_page_entry_enabled">启用这个目标</string>
+    <string name="settings_page_entry_server">通知服务器</string>
+    <string name="settings_page_entry_topic">主题</string>
+    <string name="settings_page_entry_token">访问令牌（留空 = 保持原值）</string>
+    <string name="settings_page_entry_click">点击跳转地址（可选）</string>
+    <string name="settings_page_entry_timeout">超时（秒）</string>
+    <string name="settings_page_entry_levels">订阅级别（不勾 = 全部）</string>
+    <string name="settings_page_level_error">错误（500 / 数据库故障）</string>
+    <string name="settings_page_level_warn">警告（删除、撤销、令牌、2FA 等敏感变更）</string>
+    <string name="settings_page_level_info">信息（日常保存、登录、OAuth 等）</string>
+    <string name="settings_page_entry_label">显示名称</string>
+    <string name="settings_page_entry_client_id">Client ID</string>
+    <string name="settings_page_entry_client_secret">Client Secret（留空 = 保持原值）</string>
+    <string name="settings_page_entry_scope">scope（留空用默认）</string>
+    <string name="settings_page_entry_authorize">授权端点 authorize</string>
+    <string name="settings_page_entry_token_endpoint">令牌端点 token</string>
+    <string name="settings_page_entry_userinfo">用户信息端点 userinfo</string>
+    <string name="settings_page_entry_sudo_points">sudo 分值（留空 = 跟随全局；0 = 不参与 sudo）</string>
+    <string name="settings_page_entry_callback">回调地址：%1$s</string>
+    <string name="settings_page_entry_callback_pending">保存后生成回调地址。</string>
+    <string name="settings_page_copy">复制</string>
+    <string name="settings_page_copied">已复制。</string>
+    <string name="settings_page_entry_delete">删除这一行</string>
+    <string name="settings_page_entry_test">测试这个目标</string>
+    <string name="settings_page_oauth_add">添加提供商</string>
 </resources>

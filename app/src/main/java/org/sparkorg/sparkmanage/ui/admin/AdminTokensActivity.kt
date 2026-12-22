@@ -19,6 +19,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountProfile
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminTokenApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -35,9 +37,10 @@ import java.util.concurrent.Executors
  * Service API tokens: list, search, revoke and create (the machine twin of the
  * web panel's token table).
  *
- * Requires `tokens.manage`. The list only queries `kind=service`; personal
- * tokens are not exposed by this screen. A new token's plaintext is shown once
- * in a non-cancellable dialog with a copy button.
+ * Reading needs `tokens.view`, creating/revoking `tokens.manage`. The list
+ * queries `kind=service`; personal tokens are not exposed by this screen. A new
+ * token's plaintext is shown once in a non-cancellable dialog with a copy
+ * button.
  */
 class AdminTokensActivity : AppCompatActivity() {
 
@@ -49,6 +52,8 @@ class AdminTokensActivity : AppCompatActivity() {
     private var loading = false
     private var loadingMore = false
     private var hasMore = false
+    private var profile: AccountProfile? = null
+    private var canManageTokens = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,6 +111,7 @@ class AdminTokensActivity : AppCompatActivity() {
         val query = binding.editTokensSearch.text.toString().trim()
         val includeRevoked = binding.switchTokensRevoked.isChecked
         executor.execute {
+            val loadedProfile = AccountRepository.loadProfile(applicationContext, "home")
             val result = AdminTokenApi.list(
                 applicationContext,
                 query,
@@ -117,9 +123,13 @@ class AdminTokensActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@post
                 loading = false
                 binding.progressTokens.visibility = View.GONE
+                profile = loadedProfile
+                canManageTokens = loadedProfile?.hasPermission("tokens.manage") == true
+                binding.fabTokenAdd.visibility =
+                    if (canManageTokens) View.VISIBLE else View.GONE
                 when (result) {
                     is AdminTokenApi.Result.Ok -> {
-                        adapter.submit(result.value.tokens)
+                        adapter.submit(result.value.tokens, canManageTokens)
                         hasMore = result.value.hasMore
                         binding.textTokensEmpty.visibility =
                             if (result.value.tokens.isEmpty()) View.VISIBLE else View.GONE
@@ -143,6 +153,7 @@ class AdminTokensActivity : AppCompatActivity() {
 
     private fun loadMore(offset: Int) {
         if (loadingMore || !hasMore) return
+        val manage = canManageTokens
         loadingMore = true
         val query = binding.editTokensSearch.text.toString().trim()
         val includeRevoked = binding.switchTokensRevoked.isChecked
@@ -160,6 +171,7 @@ class AdminTokensActivity : AppCompatActivity() {
                 when (result) {
                     is AdminTokenApi.Result.Ok -> {
                         adapter.append(result.value.tokens)
+                        adapter.setCanManage(manage)
                         hasMore = result.value.hasMore
                     }
 
@@ -178,6 +190,7 @@ class AdminTokensActivity : AppCompatActivity() {
     /* ── revoke / details ─────────────────────────────────────────────── */
 
     private fun confirmRevoke(token: AdminTokenApi.Token) {
+        if (!canManageTokens) return
         val label = token.label.ifBlank { getString(R.string.tools_tokens_untitled) }
         AlertDialog.Builder(this)
             .setTitle(R.string.tools_tokens_revoke_title)
@@ -234,6 +247,18 @@ class AdminTokensActivity : AppCompatActivity() {
         if (token.lastUsedAt != null) {
             lines.add(getString(R.string.tools_tokens_last_used, token.lastUsedAt))
         }
+        if (token.kind.isNotBlank()) {
+            lines.add(getString(R.string.tools_tokens_detail_kind, token.kind))
+        }
+        if (token.expiresAt != null) {
+            lines.add(getString(R.string.tools_tokens_detail_expires_at, token.expiresAt))
+        }
+        lines.add(
+            getString(
+                R.string.tools_tokens_detail_usable,
+                getString(if (token.usable) R.string.tools_tokens_yes else R.string.tools_tokens_no)
+            )
+        )
         if (token.revokedAt != null) {
             lines.add(getString(R.string.tools_tokens_detail_revoked_at, token.revokedAt))
         }
@@ -247,7 +272,13 @@ class AdminTokensActivity : AppCompatActivity() {
     /* ── create ───────────────────────────────────────────────────────── */
 
     private fun showCreateDialog() {
+        if (!canManageTokens) return
         val view = DialogAdminTokenCreateBinding.inflate(layoutInflater)
+        val selectedScopes = LinkedHashSet<String>()
+        updateScopeSummary(view, selectedScopes)
+        view.buttonTokenScopesChoose.setOnClickListener {
+            showScopePicker(view, selectedScopes)
+        }
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.tools_tokens_create_title)
             .setView(view.root)
@@ -258,30 +289,63 @@ class AdminTokensActivity : AppCompatActivity() {
         // Installed by hand so a validation failure keeps the dialog open.
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                submitCreate(dialog, view)
+                submitCreate(dialog, view, selectedScopes.toList())
             }
         }
         dialog.show()
     }
 
+    private fun updateScopeSummary(
+        view: DialogAdminTokenCreateBinding,
+        selected: Set<String>
+    ) {
+        view.textTokenScopesSelected.text = if (selected.isEmpty()) {
+            getString(R.string.tools_tokens_scopes_none_selected)
+        } else {
+            getString(R.string.tools_tokens_scopes_selected, selected.size) +
+                "\n" + selected.joinToString(", ")
+        }
+    }
+
+    private fun showScopePicker(
+        view: DialogAdminTokenCreateBinding,
+        selected: MutableSet<String>
+    ) {
+        val owner = profile
+        val available = AdminTokenApi.SCOPE_CATALOG.filter { scope ->
+            owner?.hasPermission(scope) == true
+        }
+        if (available.isEmpty()) {
+            toast(R.string.tools_tokens_scopes_none_selected)
+            return
+        }
+        val checked = BooleanArray(available.size) { selected.contains(available[it]) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.tools_tokens_scopes_choose)
+            .setMultiChoiceItems(available.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                selected.clear()
+                available.forEachIndexed { index, scope ->
+                    if (checked[index]) selected.add(scope)
+                }
+                updateScopeSummary(view, selected)
+            }
+            .setNegativeButton(R.string.admin_cancel, null)
+            .show()
+    }
+
     private fun submitCreate(
         dialog: AlertDialog,
-        view: DialogAdminTokenCreateBinding
+        view: DialogAdminTokenCreateBinding,
+        scopes: List<String>
     ) {
         val label = view.editTokenLabel.text.toString().trim()
         if (label.isBlank()) {
             view.editTokenLabel.error = getString(R.string.tools_tokens_error_label)
             return
         }
-
-        val scopes = ArrayList<String>()
-        if (view.checkTokenScopeContentRead.isChecked) scopes.add("content.read")
-        if (view.checkTokenScopeNewsEdit.isChecked) scopes.add("news.edit")
-        if (view.checkTokenScopeContactEdit.isChecked) scopes.add("contact.edit")
-        if (view.checkTokenScopePlatformEdit.isChecked) scopes.add("platform.edit")
-        if (view.checkTokenScopeHistoryRevert.isChecked) scopes.add("history.revert")
-        if (view.checkTokenScopeUsersManage.isChecked) scopes.add("users.manage")
-        if (view.checkTokenScopeTokensManage.isChecked) scopes.add("tokens.manage")
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
         executor.execute {
@@ -390,11 +454,17 @@ private class AdminTokenAdapter(
 ) : RecyclerView.Adapter<AdminTokenAdapter.Holder>() {
 
     private val items = ArrayList<AdminTokenApi.Token>()
+    private var canManage = false
 
-    fun submit(newItems: List<AdminTokenApi.Token>) {
+    fun submit(newItems: List<AdminTokenApi.Token>, manage: Boolean) {
         items.clear()
         items.addAll(newItems)
+        canManage = manage
         notifyDataSetChanged()
+    }
+
+    fun setCanManage(manage: Boolean) {
+        canManage = manage
     }
 
     fun append(newItems: List<AdminTokenApi.Token>) {
@@ -416,7 +486,7 @@ private class AdminTokenAdapter(
         )
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(items[position], onRevoke, onDetails)
+        holder.bind(items[position], canManage, onRevoke, onDetails)
     }
 
     class Holder(
@@ -425,6 +495,7 @@ private class AdminTokenAdapter(
 
         fun bind(
             token: AdminTokenApi.Token,
+            canManage: Boolean,
             onRevoke: (AdminTokenApi.Token) -> Unit,
             onDetails: (AdminTokenApi.Token) -> Unit
         ) {
@@ -439,7 +510,7 @@ private class AdminTokenAdapter(
             binding.buttonAdminEntryDelete.contentDescription =
                 context.getString(R.string.tools_tokens_revoke)
             binding.buttonAdminEntryDelete.visibility =
-                if (token.active) View.VISIBLE else View.GONE
+                if (canManage && token.active) View.VISIBLE else View.GONE
             binding.buttonAdminEntryDelete.setOnClickListener { onRevoke(token) }
             binding.root.setOnClickListener { onDetails(token) }
         }
@@ -448,8 +519,11 @@ private class AdminTokenAdapter(
 
 private fun tokenStatus(context: Context, token: AdminTokenApi.Token): String =
     context.getString(
-        if (token.active) R.string.tools_tokens_status_active
-        else R.string.tools_tokens_status_revoked
+        when {
+            !token.active -> R.string.tools_tokens_status_revoked
+            token.expired -> R.string.tools_tokens_status_expired
+            else -> R.string.tools_tokens_status_active
+        }
     )
 
 private fun tokenMeta(context: Context, token: AdminTokenApi.Token): String {
@@ -459,6 +533,9 @@ private fun tokenMeta(context: Context, token: AdminTokenApi.Token): String {
     if (token.createdAt.isNotBlank()) parts.add(token.createdAt)
     if (token.lastUsedAt != null) {
         parts.add(context.getString(R.string.tools_tokens_last_used, token.lastUsedAt))
+    }
+    token.expiresAt?.let {
+        parts.add(context.getString(R.string.tools_tokens_detail_expires_at, it))
     }
     return parts.joinToString(" · ")
 }

@@ -485,6 +485,7 @@
     <string name="admin_group_saved">已保存。</string>
     <string name="admin_group_deleted">已删除。</string>
     <string name="admin_group_member_added">已添加成员。</string>
+    <string name="admin_group_candidates_empty">没有可添加的账号。</string>
     <string name="admin_group_member_removed">已移除成员。</string>
     <string name="admin_group_sign_in">请先登录主页站点。</string>
     <string name="admin_group_admin_only">只有管理员可以修改用户组。</string>
@@ -499,6 +500,12 @@
     <string name="admin_users_summary">账号、角色与授权</string>
     <string name="admin_users_add">新建用户</string>
     <string name="admin_users_empty">暂无用户。</string>
+    <string name="admin_users_search_hint">搜索用户名或显示名</string>
+    <string name="admin_users_filter_all">全部角色</string>
+    <string name="admin_users_filter_user">普通用户</string>
+    <string name="admin_users_filter_guest">访客</string>
+    <string name="admin_users_filter_admin">管理员</string>
+    <string name="admin_users_search_empty">没有匹配的用户。</string>
     <string name="admin_user_handle">@%1$s</string>
     <string name="admin_user_detail_title">用户详情</string>
     <string name="admin_user_role">角色</string>

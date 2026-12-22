@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
@@ -46,6 +47,9 @@ class AdminGroupEditActivity : AppCompatActivity() {
     private var catalog: Map<String, String> = emptyMap()
     private var groupId: Long = 0L
     private var saving = false
+    private var canEdit = false
+    private var currentGroup: GroupApi.Group? = null
+    private var candidates: List<GroupApi.Candidate> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +90,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
         binding.containerMembers.visibility = View.GONE
         binding.editMemberUsername.visibility = View.GONE
         binding.buttonMemberAdd.visibility = View.GONE
+        binding.buttonGroupSave.visibility = View.GONE
         loadPermissionsCatalog()
     }
 
@@ -100,13 +105,16 @@ class AdminGroupEditActivity : AppCompatActivity() {
     /** Create mode has no group yet, but still needs the grant vocabulary. */
     private fun loadPermissionsCatalog() {
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = GroupApi.list(this)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
+                canEdit = profile?.hasPermission("groups.manage") == true
                 when (result) {
-                    is GroupApi.Result.Ok -> renderPermissions(
-                        result.value.permissions, emptyMap()
-                    )
+                    is GroupApi.Result.Ok -> {
+                        renderPermissions(result.value.permissions, emptyMap())
+                        applyEditability()
+                    }
 
                     is GroupApi.Result.Unauthorized ->
                         toast(R.string.admin_group_sign_in)
@@ -122,17 +130,25 @@ class AdminGroupEditActivity : AppCompatActivity() {
 
     private fun load() {
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = GroupApi.get(this, groupId)
+            val cands = GroupApi.candidates(this, groupId)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
+                val candidatesOk = cands as? GroupApi.Result.Ok
+                canEdit = candidatesOk?.value?.canManage
+                    ?: (profile?.hasPermission("groups.manage") == true)
+                candidates = candidatesOk?.value?.candidates.orEmpty()
                 when (result) {
                     is GroupApi.Result.Ok -> {
                         val group = result.value.group
+                        currentGroup = group
                         binding.textGroupName.text = group.displayName
                         binding.editGroupLabel.setText(group.label)
                         binding.editGroupDescription.setText(group.description)
                         renderPermissions(result.value.permissions, group.permissionStates)
                         renderMembers(group)
+                        applyEditability()
                     }
 
                     is GroupApi.Result.Unauthorized -> {
@@ -152,6 +168,25 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Enables/disables the whole form from the server-reported `canManage`. */
+    private fun applyEditability() {
+        binding.editGroupLabel.isEnabled = canEdit
+        binding.editGroupDescription.isEnabled = canEdit
+        if (groupId <= 0L) binding.editGroupName.isEnabled = canEdit
+        binding.editMemberUsername.isEnabled = canEdit
+        binding.buttonGroupSave.visibility = if (canEdit) View.VISIBLE else View.GONE
+        binding.buttonGroupDelete.visibility =
+            if (canEdit && groupId > 0L) View.VISIBLE else View.GONE
+        binding.buttonMemberAdd.visibility =
+            if (canEdit && groupId > 0L) View.VISIBLE else View.GONE
+        for (group in stateGroups.values) {
+            for (i in 0 until group.childCount) {
+                group.getChildAt(i).isEnabled = canEdit
+            }
+        }
+        currentGroup?.let { renderMembers(it) }
     }
 
     /* ── rendering ────────────────────────────────────────────────────── */
@@ -196,6 +231,9 @@ class AdminGroupEditActivity : AppCompatActivity() {
             }
             // Check after all buttons exist so RadioGroup owns the state.
             group.check(ids[current - 1])
+            for (button in ids) {
+                group.findViewById<RadioButton>(button)?.isEnabled = canEdit
+            }
             block.addView(group)
             stateGroups[grant] = group
             binding.containerPermissions.addView(block)
@@ -253,7 +291,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 setOnClickListener { confirmRemove(member) }
             }
             row.addView(text)
-            row.addView(remove)
+            if (canEdit) row.addView(remove)
             binding.containerMembers.addView(row)
         }
     }
@@ -261,7 +299,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
     /* ── actions ──────────────────────────────────────────────────────── */
 
     private fun save() {
-        if (saving) return
+        if (saving || !canEdit) return
         val label = binding.editGroupLabel.text.toString().trim()
         val description = binding.editGroupDescription.text.toString().trim()
         val states = currentStates()
@@ -297,6 +335,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 busy(false)
                 if (result is GroupApi.Result.Ok) {
                     toast(R.string.admin_group_saved)
+                    currentGroup = result.value
                     renderPermissions(catalog, result.value.permissionStates)
                     renderMembers(result.value)
                 } else {
@@ -307,8 +346,34 @@ class AdminGroupEditActivity : AppCompatActivity() {
     }
 
     private fun addMember() {
+        if (!canEdit) return
         val username = binding.editMemberUsername.text.toString().trim()
-        if (username.isBlank()) return
+        if (username.isBlank()) {
+            showCandidatePicker()
+            return
+        }
+        addMemberUsername(username)
+    }
+
+    private fun showCandidatePicker() {
+        val existing = currentGroup?.members?.map { it.username }?.toSet().orEmpty()
+        val available = candidates.filter { !existing.contains(it.username) }
+        if (available.isEmpty()) {
+            toast(R.string.admin_group_candidates_empty)
+            return
+        }
+        val labels = available.map {
+            "${it.displayName} (@${it.username})" + if (it.role.isNotBlank()) " · ${it.role}" else ""
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_group_member_add)
+            .setItems(labels) { _, which -> addMemberUsername(available[which].username) }
+            .setNegativeButton(R.string.admin_cancel, null)
+            .show()
+    }
+
+    private fun addMemberUsername(username: String) {
+        if (!canEdit) return
         busy(true)
         executor.execute {
             val result = GroupApi.addMember(this, groupId, username)
@@ -318,6 +383,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 when (result) {
                     is GroupApi.Result.Ok -> {
                         binding.editMemberUsername.setText("")
+                        currentGroup = result.value
                         toast(R.string.admin_group_member_added)
                         renderMembers(result.value)
                     }
@@ -329,6 +395,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
     }
 
     private fun confirmRemove(member: GroupApi.Member) {
+        if (!canEdit) return
         AlertDialog.Builder(this)
             .setMessage(
                 getString(R.string.admin_group_member_remove) + " " + member.username + "?"
@@ -348,6 +415,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
                 when (result) {
                     is GroupApi.Result.Ok -> {
                         toast(R.string.admin_group_member_removed)
+                        currentGroup = result.value
                         renderMembers(result.value)
                     }
 
@@ -358,6 +426,7 @@ class AdminGroupEditActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete() {
+        if (!canEdit) return
         val name = binding.textGroupName.text.toString()
         AlertDialog.Builder(this)
             .setMessage(getString(R.string.admin_group_delete_confirm, name))

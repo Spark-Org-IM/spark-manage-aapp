@@ -1,6 +1,7 @@
 package org.sparkorg.sparkmanage.ui.admin
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
@@ -17,10 +18,12 @@ internal class AdminNoticeAdapter(
 ) : RecyclerView.Adapter<AdminNoticeAdapter.Holder>() {
 
     private val items = ArrayList<NoticeAdminApi.Notice>()
+    private var canManage = false
 
-    fun submit(newItems: List<NoticeAdminApi.Notice>) {
+    fun submit(newItems: List<NoticeAdminApi.Notice>, manage: Boolean = canManage) {
         items.clear()
         items.addAll(newItems)
+        canManage = manage
         notifyDataSetChanged()
     }
 
@@ -36,7 +39,7 @@ internal class AdminNoticeAdapter(
         )
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(items[position], onEdit, onDelete)
+        holder.bind(items[position], canManage, onEdit, onDelete)
     }
 
     class Holder(
@@ -45,6 +48,7 @@ internal class AdminNoticeAdapter(
 
         fun bind(
             notice: NoticeAdminApi.Notice,
+            canManage: Boolean,
             onEdit: (NoticeAdminApi.Notice) -> Unit,
             onDelete: (NoticeAdminApi.Notice) -> Unit
         ) {
@@ -80,7 +84,14 @@ internal class AdminNoticeAdapter(
                 .filter { it.isNotBlank() }
                 .joinToString(" · ")
 
-            binding.root.setOnClickListener { onEdit(notice) }
+            if (canManage) {
+                binding.root.setOnClickListener { onEdit(notice) }
+            } else {
+                binding.root.setOnClickListener(null)
+                binding.root.isClickable = false
+            }
+            binding.buttonAdminEntryDelete.visibility =
+                if (canManage) View.VISIBLE else View.GONE
             binding.buttonAdminEntryDelete.setOnClickListener { onDelete(notice) }
         }
 

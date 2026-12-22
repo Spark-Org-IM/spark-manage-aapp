@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permission review screen (0.20): own requests plus operator queue. -->
+<resources>
+    <string name="tools_reviews_page_title">Permission reviews</string>
+    <string name="tools_reviews_my_title">My requests</string>
+    <string name="tools_reviews_eligible_title">Permissions that need review</string>
+    <string name="tools_reviews_eligible_empty">No permission is waiting for a review request.</string>
+    <string name="tools_reviews_my_list_title">Request history</string>
+    <string name="tools_reviews_my_empty">You have not submitted any request yet.</string>
+    <string name="tools_reviews_request">Request</string>
+    <string name="tools_reviews_request_title">Request permission review</string>
+    <string name="tools_reviews_request_message">Requesting: %1$s</string>
+    <string name="tools_reviews_note_hint">Note (optional, max 500 characters)</string>
+    <string name="tools_reviews_note_too_long">The note must be at most 500 characters.</string>
+    <string name="tools_reviews_submit">Submit request</string>
+    <string name="tools_reviews_submitted">Request submitted.</string>
+    <string name="tools_reviews_pending">Pending review</string>
+    <string name="tools_reviews_status_pending">pending</string>
+    <string name="tools_reviews_status_approved">approved</string>
+    <string name="tools_reviews_status_rejected">rejected</string>
+    <string name="tools_reviews_status_unknown">unknown</string>
+    <string name="tools_reviews_queue_title">Review queue</string>
+    <string name="tools_reviews_queue_empty">No review requests in this view.</string>
+    <string name="tools_reviews_queue_more">Load more</string>
+    <string name="tools_reviews_queue_forbidden">This account cannot view the review queue.</string>
+    <string name="tools_reviews_filter_pending">Pending</string>
+    <string name="tools_reviews_filter_approved">Approved</string>
+    <string name="tools_reviews_filter_rejected">Rejected</string>
+    <string name="tools_reviews_filter_all">All</string>
+    <string name="tools_reviews_permission_label">%1$s (%2$s)</string>
+    <string name="tools_reviews_item_created">Submitted: %1$s</string>
+    <string name="tools_reviews_item_request_note">Request note: %1$s</string>
+    <string name="tools_reviews_item_reviewer">Reviewer: %1$s</string>
+    <string name="tools_reviews_item_review_note">Review note: %1$s</string>
+    <string name="tools_reviews_item_reviewed_at">Reviewed: %1$s</string>
+    <string name="tools_reviews_item_user">User: @%1$s</string>
+    <string name="tools_reviews_approve">Approve</string>
+    <string name="tools_reviews_reject">Reject</string>
+    <string name="tools_reviews_approved">Request approved.</string>
+    <string name="tools_reviews_rejected">Request rejected.</string>
+    <string name="tools_reviews_decision_title_approve">Approve request</string>
+    <string name="tools_reviews_decision_title_reject">Reject request</string>
+    <string name="tools_reviews_decision_message">@%1$s · %2$s</string>
+    <string name="tools_reviews_error_unknown_permission">Unknown permission.</string>
+    <string name="tools_reviews_error_not_reviewable">This permission does not need review.</string>
+    <string name="tools_reviews_error_already_pending">A request for this permission is already pending.</string>
+    <string name="tools_reviews_error_self_review">You cannot review your own request.</string>
+    <string name="tools_reviews_error_forbidden">You do not have permission for this action.</string>
+    <string name="tools_reviews_error_not_pending">This request is no longer pending.</string>
+    <string name="tools_reviews_error_not_found">The request no longer exists.</string>
+    <string name="tools_reviews_error_user_not_found">The account no longer exists.</string>
+    <string name="tools_reviews_error_invalid_request">The server rejected the request.</string>
+    <string name="tools_reviews_error_failed">Failed: %1$s</string>
+    <string name="tools_reviews_error_network">Cannot reach the server. Check your connection.</string>
+    <string name="tools_reviews_load_failed">Could not load reviews: %1$s</string>
+    <string name="tools_reviews_retry">Retry</string>
+</resources>

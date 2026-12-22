@@ -9,14 +9,14 @@ import java.net.URLEncoder
 /**
  * Client for the site's API-token endpoints (0.10.2).
  *
- *   list:   GET  /api/v2/tokens.json?kind=service&revoked=0|1&q=&limit=&offset=
+ *   list:   GET  /api/v2/tokens.json?kind=service&revoked=0|1&q=&creator=&limit=&offset=
  *   create: POST /api/v2/tokens/create
  *   revoke: POST /api/v2/tokens/{id}/revoke
  *
- * The list is always restricted to `kind=service`: the endpoint rejects
- * personal/all kinds unless a creator is also sent. Reading and creating need
- * `tokens.manage`. The plaintext token is returned exactly once by [create];
- * every method blocks and must run off the main thread.
+ * Listing needs `tokens.view`, writes need `tokens.manage`. The default list
+ * is restricted to `kind=service`; personal/all kinds require a creator.
+ * The plaintext token is returned exactly once by [create]; every method
+ * blocks and must run off the main thread.
  */
 internal object AdminTokenApi {
 
@@ -32,7 +32,10 @@ internal object AdminTokenApi {
         val createdAt: String,
         val lastUsedAt: String?,
         val revokedAt: String?,
-        val active: Boolean
+        val expiresAt: String?,
+        val expired: Boolean,
+        val active: Boolean,
+        val usable: Boolean
     )
 
     /** One page of tokens plus the flag the list uses to load the next page. */
@@ -53,12 +56,18 @@ internal object AdminTokenApi {
         query: String,
         includeRevoked: Boolean,
         limit: Int = PAGE_SIZE,
-        offset: Int = 0
+        offset: Int = 0,
+        kind: String = "service",
+        creator: String = ""
     ): Result<Page> {
         val credential = AdminApi.credential(context) ?: return Result.Unauthorized
-        val path = "/api/v2/tokens.json?kind=service" +
-            "&revoked=${if (includeRevoked) 1 else 0}" +
-            "&q=${encode(query)}&limit=$limit&offset=$offset"
+        val path = buildString {
+            append("/api/v2/tokens.json?kind=").append(encode(kind))
+            append("&revoked=").append(if (includeRevoked) 1 else 0)
+            append("&q=").append(encode(query))
+            if (creator.isNotBlank()) append("&creator=").append(encode(creator))
+            append("&limit=").append(limit).append("&offset=").append(offset)
+        }
         val response = AdminApi.get(AdminApi.baseUrl(context), path, credential)
         if (!response.isSuccess) return failure(response)
         val body = response.body ?: return Result.Failed(response.status, null)
@@ -114,6 +123,42 @@ internal object AdminTokenApi {
         )
     }
 
+    /**
+     * Token scopes offered by the create form, matching the server's
+     * `Auth::API_SCOPES` minus the implicit read scope (`content.read` is
+     * always present and must not be narrowed/checked on the panel). The UI
+     * additionally filters this list by the caller's live permissions.
+     */
+    val SCOPE_CATALOG: List<String> = listOf(
+        "news.view", "news.create", "news.update", "news.delete",
+        "contact.view", "contact.create", "contact.update", "contact.delete",
+        "platform.view", "platform.create", "platform.update", "platform.delete",
+        "history.view", "history.revert",
+        "settings.site.view", "settings.site.manage",
+        "settings.sudo.view", "settings.sudo.manage",
+        "settings.links.view", "settings.links.manage",
+        "settings.errors.view", "settings.errors.manage",
+        "settings.smtp.view", "settings.smtp.manage",
+        "settings.ntfy.view", "settings.ntfy.manage",
+        "settings.oauth.view", "settings.oauth.manage",
+        "settings.registration.view", "settings.registration.manage",
+        "settings.webhooks.view", "settings.webhooks.manage",
+        "settings.experimental.view", "settings.experimental.manage",
+        "settings.legacy.view", "settings.legacy.manage",
+        "notices.view", "notices.manage",
+        "webhooks.view", "webhooks.manage",
+        "oauth.clients.view", "oauth.clients.manage",
+        "logs.view", "logs.ack", "cache.view", "cache.manage",
+        "scheduler.view", "status.view", "backup.view", "backup.manage",
+        "users.view", "users.create", "users.write", "users.delete",
+        "users.avatar", "users.role", "users.grants",
+        "groups.view", "groups.manage",
+        "reviews.view", "reviews.manage",
+        "tokens.view", "tokens.manage",
+        "news.edit", "contact.edit", "platform.edit",
+        "users.manage", "settings.manage"
+    )
+
     /* ── parsing ──────────────────────────────────────────────────────── */
 
     private fun parseToken(obj: JSONObject): Token = Token(
@@ -125,7 +170,13 @@ internal object AdminTokenApi {
         createdAt = obj.optString("created_at"),
         lastUsedAt = obj.optNullableString("last_used_at"),
         revokedAt = obj.optNullableString("revoked_at"),
-        active = obj.optBoolean("active", obj.isNull("revoked_at"))
+        expiresAt = obj.optNullableString("expires_at"),
+        expired = obj.optBoolean("expired", false),
+        active = obj.optBoolean("active", obj.isNull("revoked_at")),
+        usable = obj.optBoolean(
+            "usable",
+            obj.isNull("revoked_at") && !obj.optBoolean("expired", false)
+        )
     )
 
     private fun parseScopes(array: JSONArray?): List<String> {

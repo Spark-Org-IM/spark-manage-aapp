@@ -4,12 +4,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminUserApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -23,9 +27,10 @@ import java.util.concurrent.Executors
  * Lists site accounts and creates new ones (the machine twin of the web
  * panel's `/admin/users`).
  *
- * Reading needs `users.manage`; creating an `admin` account additionally needs
- * an admin session, enforced by the server. Role and grant editing, password
- * reset and deletion live in [AdminUserDetailActivity], matching the web flow.
+ * Reading needs `users.view`; the FAB needs `users.create` (creating an
+ * `admin` account still needs an admin session, enforced by the server). Role
+ * and grant editing, password reset and deletion live in
+ * [AdminUserDetailActivity], matching the web flow.
  */
 class AdminUsersActivity : AppCompatActivity() {
 
@@ -37,6 +42,9 @@ class AdminUsersActivity : AppCompatActivity() {
     private var loading = false
     private var loadingMore = false
     private var hasMore = false
+    private var generation = 0
+    private var selectedRole = ""
+    private var canCreate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,12 +74,65 @@ class AdminUsersActivity : AppCompatActivity() {
             }
         })
         binding.fabUserAdd.setOnClickListener { showCreateDialog() }
+
+        val roles = listOf(
+            getString(R.string.admin_users_filter_all),
+            getString(R.string.admin_users_filter_user),
+            getString(R.string.admin_users_filter_guest),
+            getString(R.string.admin_users_filter_admin)
+        )
+        binding.spinnerUsersRole.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            roles
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        binding.spinnerUsersRole.setSelection(0)
+        binding.spinnerUsersRole.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    val role = ROLE_VALUES.getOrElse(position) { "" }
+                    if (role == selectedRole) return
+                    selectedRole = role
+                    load()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        binding.editUsersSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                load()
+                true
+            } else {
+                false
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
         // A save/delete in the detail screen returns here; refresh unconditionally.
+        refreshProfile()
         load()
+    }
+
+    /** `users.create` controls whether the create FAB is shown. */
+    private fun refreshProfile() {
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission("users.create") == true
+            handler.post {
+                if (isFinishing || isDestroyed) return@post
+                canCreate = allowed
+                binding.fabUserAdd.visibility = if (allowed) View.VISIBLE else View.GONE
+            }
+        }
     }
 
     private fun openDetail(user: AdminUserApi.UserSummary) {
@@ -79,21 +140,35 @@ class AdminUsersActivity : AppCompatActivity() {
     }
 
     private fun load() {
-        if (loading) return
+        val gen = ++generation
         loading = true
+        val query = binding.editUsersSearch.text?.toString()?.trim().orEmpty()
+        val role = selectedRole
         binding.progressUsers.visibility = View.VISIBLE
         binding.progressUsersMore.visibility = View.GONE
         binding.textUsersEmpty.visibility = View.GONE
         executor.execute {
-            val result = AdminUserApi.list(applicationContext, AdminUserApi.PAGE_SIZE, 0)
+            val result = AdminUserApi.list(
+                applicationContext,
+                AdminUserApi.PAGE_SIZE,
+                0,
+                query,
+                role
+            )
             handler.post {
-                if (isFinishing || isDestroyed) return@post
+                if (isFinishing || isDestroyed || gen != generation) return@post
                 loading = false
                 binding.progressUsers.visibility = View.GONE
                 when (result) {
                     is AdminUserApi.Result.Ok -> {
                         adapter.submit(result.value.users)
                         hasMore = result.value.hasMore
+                        val emptyRes = if (query.isNotBlank() || role.isNotBlank()) {
+                            R.string.admin_users_search_empty
+                        } else {
+                            R.string.admin_users_empty
+                        }
+                        binding.textUsersEmpty.setText(emptyRes)
                         binding.textUsersEmpty.visibility =
                             if (result.value.users.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -117,11 +192,20 @@ class AdminUsersActivity : AppCompatActivity() {
     private fun loadMore(offset: Int) {
         if (loadingMore || !hasMore) return
         loadingMore = true
+        val gen = generation
+        val query = binding.editUsersSearch.text?.toString()?.trim().orEmpty()
+        val role = selectedRole
         binding.progressUsersMore.visibility = View.VISIBLE
         executor.execute {
-            val result = AdminUserApi.list(applicationContext, AdminUserApi.PAGE_SIZE, offset)
+            val result = AdminUserApi.list(
+                applicationContext,
+                AdminUserApi.PAGE_SIZE,
+                offset,
+                query,
+                role
+            )
             handler.post {
-                if (isFinishing || isDestroyed) return@post
+                if (isFinishing || isDestroyed || gen != generation) return@post
                 loadingMore = false
                 binding.progressUsersMore.visibility = View.GONE
                 when (result) {
@@ -148,6 +232,7 @@ class AdminUsersActivity : AppCompatActivity() {
     /* ── create ───────────────────────────────────────────────────────── */
 
     private fun showCreateDialog() {
+        if (!canCreate) return
         val view = DialogAdminUserCreateBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.admin_users_add)
@@ -237,5 +322,9 @@ class AdminUsersActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdownNow()
+    }
+
+    private companion object {
+        val ROLE_VALUES = listOf("", "user", "guest", "admin")
     }
 }

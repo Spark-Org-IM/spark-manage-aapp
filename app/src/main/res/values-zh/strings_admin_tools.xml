@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tools_title">站点工具</string>
-    <string name="tools_summary">仪表盘、历史、搜索、设置、令牌、OAuth 与 Webhook。</string>
+    <string name="tools_summary">仪表盘、历史、搜索、权限审核、设置、令牌、OAuth 与 Webhook。</string>
 
     <string name="tools_status_title">仪表盘与自检</string>
     <string name="tools_status_summary">内容计数、Doctor 自检与今日日志尾部</string>
@@ -20,6 +20,9 @@
 
     <string name="tools_webhooks_title">Webhook</string>
     <string name="tools_webhooks_summary">入站端点与外发推送</string>
+
+    <string name="tools_reviews_title">权限审核</string>
+    <string name="tools_reviews_summary">申请需审核的权限并处理审核队列</string>
 
     <string name="tools_settings_title">站点设置</string>
     <string name="tools_settings_summary">站点地址、邮件、ntfy、注册与兼容项</string>

@@ -501,6 +501,7 @@
     <string name="admin_group_saved">Saved.</string>
     <string name="admin_group_deleted">Deleted.</string>
     <string name="admin_group_member_added">Member added.</string>
+    <string name="admin_group_candidates_empty">No account is available to add.</string>
     <string name="admin_group_member_removed">Member removed.</string>
     <string name="admin_group_sign_in">Sign in to the home site first.</string>
     <string name="admin_group_admin_only">Only administrators can change groups.</string>
@@ -515,6 +516,12 @@
     <string name="admin_users_summary">Accounts, roles and permissions</string>
     <string name="admin_users_add">New user</string>
     <string name="admin_users_empty">No users.</string>
+    <string name="admin_users_search_hint">Search username or display name</string>
+    <string name="admin_users_filter_all">All roles</string>
+    <string name="admin_users_filter_user">Users</string>
+    <string name="admin_users_filter_guest">Guests</string>
+    <string name="admin_users_filter_admin">Admins</string>
+    <string name="admin_users_search_empty">No matching users.</string>
     <string name="admin_user_handle">@%1$s</string>
     <string name="admin_user_detail_title">User details</string>
     <string name="admin_user_role">Role</string>

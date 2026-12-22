@@ -430,27 +430,124 @@ internal object SiteBackend : AccountBackend {
         // are deliberately never displayed. Permissions are parsed internally
         // so the management screens can gate their entry points; they are not
         // part of the profile UI.
-        val permissions = ArrayList<String>()
+        val mePermissions = ArrayList<String>()
         user.optJSONArray("permissions")?.let { array ->
             for (i in 0 until array.length()) {
                 val permission = array.optString(i)
-                if (permission.isNotBlank()) permissions.add(permission)
+                if (permission.isNotBlank()) mePermissions.add(permission)
             }
         }
+        val role = user.optString("role")
+        val username = user.optString("username")
+        val grants = resolveEffectivePermissions(
+            context = context,
+            sessionToken = sessionToken,
+            username = username,
+            role = role,
+            mePermissions = mePermissions
+        )
+
         val avatarPath = user.optString("avatar").takeIf { it.isNotBlank() }
         return AccountProfile(
-            username = user.optString("username"),
-            displayName = user.optString("display_name").ifBlank {
-                user.optString("username")
-            },
-            role = user.optString("role"),
+            username = username,
+            displayName = user.optString("display_name").ifBlank { username },
+            role = role,
             createdAt = user.optString("created_at").takeIf { it.isNotBlank() },
             lastLoginAt = user.optString("last_login_at").takeIf { it.isNotBlank() },
             pgpFingerprint = user.optString("pgp_fingerprint").takeIf { it.isNotBlank() },
             avatarUrl = avatarPath?.let { SiteApi.toAbsoluteUrl(context, it) },
-            permissions = permissions
+            permissions = grants.first,
+            eligiblePermissions = grants.second
         )
     }
+
+    /**
+     * Resolves the account's effective grants (state 1) and review-eligible
+     * permissions (state 2).
+     *
+     * Site 0.20.1's `/me.json` still returns the direct grant list (states 1
+     * and 2 mixed, without group grants or capability implications), so:
+     *  - `/api/v2/admin/reviews/mine.json` (any logged-in account) yields the
+     *    effective state-2 ids plus the permission vocabulary; state-2 ids are
+     *    removed from the allowed list;
+     *  - when the account may read users (`users.view`), `/users/{self}.json`
+     *    yields the authoritative `effective_permissions` list (groups +
+     *    capabilities applied), which wins. A 403/404 silently falls back to
+     *    the direct list expanded locally by [AccountProfile].
+     *
+     * Both extra reads are best-effort: a failure must never block sign-in or
+     * profile display.
+     */
+    private fun resolveEffectivePermissions(
+        context: Context,
+        sessionToken: String,
+        username: String,
+        role: String,
+        mePermissions: List<String>
+    ): Pair<List<String>, List<String>> {
+        val base = baseUrl(context)
+        val personal = SiteWebLogin.PersonalToken.decode(sessionToken)
+        val credential = if (personal != null) {
+            AdminApi.Credential(bearer = personal.token, cookie = null)
+        } else {
+            AdminApi.Credential(bearer = null, cookie = sessionToken)
+        }
+        val eligible = ArrayList<String>()
+        val mine = getWithRetry(base, "/api/v2/admin/reviews/mine.json", credential)
+        val mineOk = mine.status in 200..299 && mine.body != null
+        if (mineOk) {
+            mine.body?.optJSONArray("eligible")?.let { array ->
+                for (i in 0 until array.length()) {
+                    val id = array.optString(i)
+                    if (id.isNotBlank()) eligible.add(id)
+                }
+            }
+        }
+
+        val admin = role.equals("admin", ignoreCase = true)
+        if (!admin && username.isNotBlank()) {
+            val detail = getWithRetry(
+                base,
+                "/api/v2/users/${encodePath(username)}.json",
+                credential
+            )
+            if (detail.status in 200..299) {
+                val effective = detail.body?.optJSONObject("user")
+                    ?.optJSONArray("effective_permissions")
+                if (effective != null) {
+                    val grants = ArrayList<String>(effective.length())
+                    for (i in 0 until effective.length()) {
+                        val id = effective.optString(i)
+                        if (id.isNotBlank()) grants.add(id)
+                    }
+                    return Pair(grants, eligible)
+                }
+            }
+        }
+
+        val eligibleSet = eligible.toSet()
+        val allowed = if (mineOk) {
+            mePermissions.filter { !eligibleSet.contains(it) }
+        } else {
+            // Older server without reviews/mine: keep the historical list.
+            mePermissions
+        }
+        return Pair(allowed, eligible)
+    }
+
+    /** One retry for transient network/5xx failures on a blocking worker. */
+    private fun getWithRetry(
+        base: String,
+        path: String,
+        credential: AdminApi.Credential
+    ): AdminApi.HttpResult {
+        val first = AdminApi.get(base, path, credential)
+        if (first.status != 0 && first.status < 500) return first
+        return AdminApi.get(base, path, credential)
+    }
+
+    private fun encodePath(value: String): String =
+        java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     /** The `user` object from `/api/v2/me.json` for a personal token. */
     private fun loadV2User(context: Context, sessionToken: String): JSONObject? {

@@ -67,10 +67,15 @@ internal class AdminUserAdapter(
                     countGranted(user.permissionStates)
                 )
             }
-            val lastLogin = user.lastLoginAt?.take(16).orEmpty()
-            binding.textAdminEntryMeta.text = listOf(role, lastLogin)
-                .filter { it.isNotBlank() }
-                .joinToString(" · ")
+            val parts = ArrayList<String>()
+            parts.add(role)
+            val presence = user.lastSeenAt?.take(16)
+                ?: user.lastLoginAt?.take(16)
+            if (!presence.isNullOrBlank()) parts.add(presence)
+            if (user.groupNames.isNotEmpty()) {
+                parts.add(user.groupNames.joinToString(", "))
+            }
+            binding.textAdminEntryMeta.text = parts.joinToString(" · ")
 
             binding.buttonAdminEntryDelete.visibility = View.GONE
             binding.root.setOnClickListener { onOpen(user) }

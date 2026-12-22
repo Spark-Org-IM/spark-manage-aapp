@@ -229,6 +229,40 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
+                    android:id="@+id/text_status_pending_reviews"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.Spark.Body"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/text_status_health_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:text="@string/tools_status_health_title"
+                    android:textAppearance="@style/TextAppearance.Spark.SectionTitle"
+                    android:visibility="gone" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_status_health"
+                    style="@style/Widget.Spark.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/text_status_health"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/space_l"
+                        android:textAppearance="@style/TextAppearance.Spark.Body" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
                     android:id="@+id/text_status_checks_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

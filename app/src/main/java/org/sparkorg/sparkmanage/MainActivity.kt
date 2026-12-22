@@ -143,27 +143,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The notice centre requires `settings.manage`, the account list
-     * `users.manage` and the site-tools hub any of the three JSON grants;
-     * administrators hold every grant implicitly. Rows stay hidden when the
-     * profile cannot be read.
+     * Fine-grained gates (legacy parents expand in [AccountProfile]): notices
+     * need notices.view, users users.view and groups groups.view; the tools hub
+     * is reachable by any signed-in account (its rows gate themselves and
+     * search / permission-review requests only need a login).
      */
     private fun refreshPermissions() {
         executor.execute {
             val profile = AccountRepository.loadProfile(applicationContext, "home")
-            val canManageNotices = profile?.hasPermission("settings.manage") == true
-            val canManageUsers = profile?.hasPermission("users.manage") == true
-            val canManageTools = profile?.hasPermission("settings.manage") == true ||
-                profile?.hasPermission("history.revert") == true ||
-                profile?.hasPermission("tokens.manage") == true
+            val canNotices = profile?.hasPermission("notices.view") == true
+            val canUsers = profile?.hasPermission("users.view") == true
+            val canGroups = profile?.hasPermission("groups.view") == true
+            val canTools = profile != null
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 binding.rowManageNotices.visibility =
-                    if (canManageNotices) View.VISIBLE else View.GONE
+                    if (canNotices) View.VISIBLE else View.GONE
                 binding.rowManageUsers.visibility =
-                    if (canManageUsers) View.VISIBLE else View.GONE
+                    if (canUsers) View.VISIBLE else View.GONE
+                binding.rowManageGroups.visibility =
+                    if (canGroups) View.VISIBLE else View.GONE
                 binding.rowManageTools.visibility =
-                    if (canManageTools) View.VISIBLE else View.GONE
+                    if (canTools) View.VISIBLE else View.GONE
             }
         }
     }

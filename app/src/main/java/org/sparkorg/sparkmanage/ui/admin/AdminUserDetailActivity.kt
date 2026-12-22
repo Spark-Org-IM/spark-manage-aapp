@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminUserApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -46,6 +47,10 @@ class AdminUserDetailActivity : AppCompatActivity() {
     private val stateGroups = LinkedHashMap<String, RadioGroup>()
     private var loading = false
     private var saving = false
+    private var canRole = false
+    private var canGrants = false
+    private var canWrite = false
+    private var canDelete = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,11 +87,16 @@ class AdminUserDetailActivity : AppCompatActivity() {
         loading = true
         binding.progressUserDetail.visibility = View.VISIBLE
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = AdminUserApi.detail(applicationContext, username)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 loading = false
                 binding.progressUserDetail.visibility = View.GONE
+                canRole = profile?.hasPermission("users.role") == true
+                canGrants = profile?.hasPermission("users.grants") == true
+                canWrite = profile?.hasPermission("users.write") == true
+                canDelete = profile?.hasPermission("users.delete") == true
                 when (result) {
                     is AdminUserApi.Result.Ok -> bind(result.value)
                     is AdminUserApi.Result.Unauthorized -> {
@@ -132,7 +142,22 @@ class AdminUserDetailActivity : AppCompatActivity() {
         renderPermissions(user.permissionStates)
         renderGroups(user.groups)
         renderEffective(user)
+        applyGates()
         applyRoleState()
+    }
+
+    /** Shows only the write actions the signed-in account may perform. */
+    private fun applyGates() {
+        binding.buttonUserSave.visibility =
+            if (canRole || canGrants) View.VISIBLE else View.GONE
+        binding.buttonUserPassword.visibility =
+            if (canWrite) View.VISIBLE else View.GONE
+        binding.buttonUserDelete.visibility =
+            if (canDelete) View.VISIBLE else View.GONE
+        val roleGroup = binding.groupUserRole
+        for (i in 0 until roleGroup.childCount) {
+            roleGroup.getChildAt(i).isEnabled = canRole
+        }
     }
 
     /**
@@ -225,9 +250,12 @@ class AdminUserDetailActivity : AppCompatActivity() {
         binding.textUserEffective.text = text
     }
 
-    /** Direct grants only apply to `user`; the server resets them otherwise. */
+    /**
+     * Direct grants only apply to `user` (the server resets them otherwise)
+     * and require `users.grants`.
+     */
     private fun applyRoleState() {
-        val enabled = binding.radioUserRoleUser.isChecked
+        val enabled = canGrants && binding.radioUserRoleUser.isChecked
         binding.containerPermissions.alpha = if (enabled) 1f else 0.4f
         for (group in stateGroups.values) {
             for (i in 0 until group.childCount) {
@@ -261,7 +289,7 @@ class AdminUserDetailActivity : AppCompatActivity() {
     /* ── actions ──────────────────────────────────────────────────────── */
 
     private fun save() {
-        if (saving) return
+        if (saving || (!canRole && !canGrants)) return
         saving = true
         busy(true)
         executor.execute {

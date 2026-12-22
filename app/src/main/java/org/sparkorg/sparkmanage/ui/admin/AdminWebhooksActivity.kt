@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminHookApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
@@ -45,6 +46,7 @@ class AdminWebhooksActivity : AppCompatActivity() {
     private lateinit var adapter: AdminHookAdapter
 
     private var loading = false
+    private var canManage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,16 +81,19 @@ class AdminWebhooksActivity : AppCompatActivity() {
         if (!fromSwipe) binding.progressHooks.visibility = View.VISIBLE
         binding.textHooksEmpty.visibility = View.GONE
         executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
             val result = AdminHookApi.list(applicationContext, AdminHookApi.PAGE_SIZE, 0)
             handler.post {
                 if (isFinishing || isDestroyed) return@post
                 loading = false
                 binding.progressHooks.visibility = View.GONE
                 binding.swipeHooks.isRefreshing = false
+                canManage = profile?.hasPermission("webhooks.manage") == true
+                binding.fabHookAdd.visibility = if (canManage) View.VISIBLE else View.GONE
                 when (result) {
                     is AdminHookApi.Result.Ok -> {
                         val page = result.value
-                        adapter.submit(page.hooks)
+                        adapter.submit(page.hooks, canManage)
                         binding.textHooksEmpty.visibility =
                             if (page.hooks.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -146,6 +151,7 @@ class AdminWebhooksActivity : AppCompatActivity() {
     }
 
     private fun showOutboundActions(hook: AdminHookApi.Hook) {
+        if (!canManage) return
         val items = arrayOf(
             getString(R.string.tools_hooks_action_test),
             getString(R.string.tools_hooks_action_delete)
@@ -164,6 +170,7 @@ class AdminWebhooksActivity : AppCompatActivity() {
     }
 
     private fun test(hook: AdminHookApi.Hook) {
+        if (!canManage) return
         binding.progressHooks.visibility = View.VISIBLE
         executor.execute {
             val result = AdminHookApi.test(applicationContext, hook.id)
@@ -206,6 +213,7 @@ class AdminWebhooksActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(hook: AdminHookApi.Hook) {
+        if (!canManage) return
         val name = hook.name.ifBlank { getString(R.string.tools_hooks_untitled) }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.admin_delete_title, name))
@@ -247,6 +255,7 @@ class AdminWebhooksActivity : AppCompatActivity() {
     /* ── create ───────────────────────────────────────────────────────── */
 
     private fun showCreateDialog() {
+        if (!canManage) return
         val view = DialogAdminHookCreateBinding.inflate(layoutInflater)
 
         val directions = arrayOf(
@@ -470,10 +479,12 @@ internal class AdminHookAdapter(
 ) : RecyclerView.Adapter<AdminHookAdapter.Holder>() {
 
     private val items = ArrayList<AdminHookApi.Hook>()
+    private var canManage = false
 
-    fun submit(newItems: List<AdminHookApi.Hook>) {
+    fun submit(newItems: List<AdminHookApi.Hook>, manage: Boolean = canManage) {
         items.clear()
         items.addAll(newItems)
+        canManage = manage
         notifyDataSetChanged()
     }
 
@@ -489,7 +500,7 @@ internal class AdminHookAdapter(
         )
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(items[position], onOpen, onDelete)
+        holder.bind(items[position], canManage, onOpen, onDelete)
     }
 
     class Holder(
@@ -498,6 +509,7 @@ internal class AdminHookAdapter(
 
         fun bind(
             hook: AdminHookApi.Hook,
+            canManage: Boolean,
             onOpen: (AdminHookApi.Hook) -> Unit,
             onDelete: (AdminHookApi.Hook) -> Unit
         ) {
@@ -556,7 +568,8 @@ internal class AdminHookAdapter(
             binding.textAdminEntryMeta.visibility =
                 if (parts.isEmpty()) View.GONE else View.VISIBLE
 
-            binding.buttonAdminEntryDelete.visibility = View.VISIBLE
+            binding.buttonAdminEntryDelete.visibility =
+                if (canManage) View.VISIBLE else View.GONE
             binding.buttonAdminEntryDelete.setOnClickListener { onDelete(hook) }
             binding.root.setOnClickListener { onOpen(hook) }
         }
