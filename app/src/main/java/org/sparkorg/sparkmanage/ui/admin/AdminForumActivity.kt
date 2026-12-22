@@ -47,7 +47,7 @@ class AdminForumActivity : AppCompatActivity() {
     private var loadingMore = false
     private var generation = 0
 
-    private enum class Action { STICKY, LOCK, HIDE, DELETE }
+    private enum class Action { STICKY, LOCK, HIDE, DELETE, FLAGS }
 
     private data class ActionItem(val action: Action, val labelRes: Int)
 
@@ -219,6 +219,7 @@ class AdminForumActivity : AppCompatActivity() {
         if (discussion.canDelete) {
             actions.add(ActionItem(Action.DELETE, R.string.admin_forum_delete))
         }
+        actions.add(ActionItem(Action.FLAGS, R.string.admin_forum_view_flags))
 
         if (actions.isEmpty()) {
             Toast.makeText(this, R.string.admin_forum_no_permission, Toast.LENGTH_LONG).show()
@@ -230,10 +231,12 @@ class AdminForumActivity : AppCompatActivity() {
             .setTitle(discussion.title)
             .setItems(labels) { _, which ->
                 val action = actions[which].action
-                if (action == Action.DELETE) {
-                    confirmDelete(discussion)
-                } else {
-                    runAction(discussion, action)
+                when (action) {
+                    Action.DELETE -> confirmDelete(discussion)
+                    Action.FLAGS -> startActivity(
+                        AdminForumFlagsActivity.intent(this, discussion.id)
+                    )
+                    else -> runAction(discussion, action)
                 }
             }
             .setNegativeButton(R.string.admin_cancel, null)
@@ -266,6 +269,7 @@ class AdminForumActivity : AppCompatActivity() {
                         ForumRepository.setHidden(context, discussion.id, !discussion.isHidden)
                     Action.DELETE ->
                         ForumRepository.deleteDiscussion(context, discussion.id)
+                    Action.FLAGS -> Unit
                 }
                 null
             } catch (e: ForumException) {

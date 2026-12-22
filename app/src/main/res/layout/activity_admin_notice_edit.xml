@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Create or edit one notice: bilingual title/body, level, link, enabled,
+     optional schedule and target selection. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".ui.admin.AdminNoticeEditActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar_notice_edit"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorSurface"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/admin_notice_edit_title"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_m"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/space_xl">
+
+            <ProgressBar
+                android:id="@+id/progress_notice_edit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="@dimen/space_s"
+                android:visibility="gone" />
+
+            <!-- Titles -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.SettingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_notice_title_zh"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_title_zh"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:hint="@string/admin_notice_title_zh"
+                        android:inputType="textCapSentences"
+                        android:maxLines="2" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:text="@string/admin_notice_title_en"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_title_en"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:hint="@string/admin_notice_title_en"
+                        android:inputType="textCapSentences"
+                        android:maxLines="2" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Bodies with Markdown formatting toolbar -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.SettingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_notice_body_zh"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <org.sparkorg.sparkmanage.ui.widget.MarkdownEditorBar
+                        android:id="@+id/toolbar_notice_body_zh"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_body_zh"
+                        style="@style/Widget.Spark.Input.Multiline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_notice_body_zh"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:minLines="3"
+                        android:scrollbars="vertical" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:text="@string/admin_notice_body_en"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <org.sparkorg.sparkmanage.ui.widget.MarkdownEditorBar
+                        android:id="@+id/toolbar_notice_body_en"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_body_en"
+                        style="@style/Widget.Spark.Input.Multiline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_notice_body_en"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:minLines="3"
+                        android:scrollbars="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Delivery: level, enabled, link and schedule -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.SettingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_notice_level"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <RadioGroup
+                        android:id="@+id/group_notice_level"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/radio_notice_info"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/touch_target"
+                            android:checked="true"
+                            android:text="@string/admin_notice_level_info" />
+
+                        <RadioButton
+                            android:id="@+id/radio_notice_success"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/touch_target"
+                            android:text="@string/admin_notice_level_success" />
+
+                        <RadioButton
+                            android:id="@+id/radio_notice_warn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/touch_target"
+                            android:text="@string/admin_notice_level_warn" />
+
+                        <RadioButton
+                            android:id="@+id/radio_notice_danger"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/touch_target"
+                            android:text="@string/admin_notice_level_danger" />
+                    </RadioGroup>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_notice_enabled"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_target"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:checked="true"
+                        android:text="@string/admin_notice_enabled" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/admin_notice_link"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_link"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:hint="@string/admin_notice_link"
+                        android:inputType="textUri"
+                        android:maxLines="1" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:text="@string/admin_notice_schedule"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_starts"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:hint="@string/admin_notice_starts_at"
+                        android:inputType="text"
+                        android:maxLines="1" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_ends"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_notice_ends_at"
+                        android:inputType="text"
+                        android:maxLines="1" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Audience -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Spark.SettingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_l">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_notice_target"
+                        android:textAppearance="@style/TextAppearance.Spark.Label" />
+
+                    <RadioGroup
+                        android:id="@+id/group_notice_target"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/radio_target_all"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/touch_target"
+                            android:checked="true"
+                            android:text="@string/admin_notice_target_all" />
+
+                        <RadioButton
+                            android:id="@+id/radio_target_single"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/touch_target"
+                            android:text="@string/admin_notice_target_single" />
+
+                        <RadioButton
+                            android:id="@+id/radio_target_multi"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/touch_target"
+                            android:text="@string/admin_notice_target_multi" />
+                    </RadioGroup>
+
+                    <EditText
+                        android:id="@+id/edit_notice_target_user"
+                        style="@style/Widget.Spark.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_notice_target_user_hint"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:visibility="gone" />
+
+                    <EditText
+                        android:id="@+id/edit_notice_target_users"
+                        style="@style/Widget.Spark.Input.Multiline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:hint="@string/admin_notice_target_users_hint"
+                        android:inputType="textMultiLine"
+                        android:maxLines="3"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_notice_save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:text="@string/admin_save" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_notice_delete"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/admin_notice_delete"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

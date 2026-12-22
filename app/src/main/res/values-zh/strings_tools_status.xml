@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_status_page_title">仪表盘与自检</string>
+    <string name="tools_status_refresh">刷新</string>
+    <string name="tools_status_retry">重试</string>
+
+    <string name="tools_status_unauthorized">请先登录主站账号。</string>
+    <string name="tools_status_forbidden">当前账号无权查看仪表盘。</string>
+    <string name="tools_status_failed">无法加载仪表盘：%1$s</string>
+    <string name="tools_status_network_error">无法连接到服务器，请检查网络。</string>
+    <string name="tools_status_restricted">当前账号没有 status.view，健康详情、自检与日志不可见。</string>
+    <string name="tools_status_pending_reviews">待审核权限申请：%1$d</string>
+    <string name="tools_status_health_title">健康状态</string>
+    <string name="tools_status_health_status">状态：%1$s</string>
+    <string name="tools_status_health_checked">检查时间：%1$s</string>
+    <string name="tools_status_health_checks">数据库：%1$s · 表结构：%2$s · 运行目录：%3$s</string>
+    <string name="tools_status_health_doctor">Doctor：%1$d 项失败 · %2$d 项警告</string>
+    <string name="tools_status_health_logs">最近 %1$d 天：%2$d 个文件 · %3$d 条错误 · %4$d 条警告</string>
+    <string name="tools_status_health_ok">正常</string>
+    <string name="tools_status_health_degraded">降级</string>
+    <string name="tools_status_health_down">不可用</string>
+    <string name="tools_status_yes">是</string>
+    <string name="tools_status_no">否</string>
+
+    <string name="tools_status_counts_title">内容计数</string>
+    <string name="tools_status_count_news">新闻</string>
+    <string name="tools_status_count_contact">联系人</string>
+    <string name="tools_status_count_platform">开放平台</string>
+    <string name="tools_status_count_users">用户</string>
+    <string name="tools_status_count_ops">历史操作</string>
+
+    <string name="tools_status_checks_title">自检</string>
+    <string name="tools_status_checks_empty">没有自检项。</string>
+    <string name="tools_status_check_fix">修复：%1$s</string>
+    <string name="tools_status_level_ok">正常</string>
+    <string name="tools_status_level_info">信息</string>
+    <string name="tools_status_level_warn">警告</string>
+    <string name="tools_status_level_fail">失败</string>
+
+    <string name="tools_status_log_title">日志</string>
+    <string name="tools_status_log_file">文件：%1$s</string>
+    <string name="tools_status_log_writable">可写</string>
+    <string name="tools_status_log_readonly">不可写</string>
+    <string name="tools_status_log_counts">错误 %1$d · 警告 %2$d · 信息 %3$d · 调试 %4$d</string>
+    <string name="tools_status_log_tail_title">最近日志</string>
+    <string name="tools_status_log_tail_empty">暂无日志。</string>
+    <string name="tools_status_log_tail_line">%1$s [%2$s] %3$s：%4$s</string>
+    <string name="tools_status_value_empty">—</string>
+</resources>

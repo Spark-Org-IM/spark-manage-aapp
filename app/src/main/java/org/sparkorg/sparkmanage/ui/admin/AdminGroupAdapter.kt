@@ -1,6 +1,7 @@
 package org.sparkorg.sparkmanage.ui.admin
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import org.sparkorg.sparkmanage.R
@@ -20,10 +21,12 @@ internal class AdminGroupAdapter(
 ) : RecyclerView.Adapter<AdminGroupAdapter.Holder>() {
 
     private val groups = ArrayList<GroupApi.Group>()
+    private var canManage = false
 
-    fun submit(newGroups: List<GroupApi.Group>) {
+    fun submit(newGroups: List<GroupApi.Group>, manage: Boolean = canManage) {
         groups.clear()
         groups.addAll(newGroups)
+        canManage = manage
         notifyDataSetChanged()
     }
 
@@ -35,7 +38,7 @@ internal class AdminGroupAdapter(
         ))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(groups[position], onEdit, onDelete)
+        holder.bind(groups[position], canManage, onEdit, onDelete)
     }
 
     class Holder(
@@ -44,6 +47,7 @@ internal class AdminGroupAdapter(
 
         fun bind(
             group: GroupApi.Group,
+            canManage: Boolean,
             onEdit: (GroupApi.Group) -> Unit,
             onDelete: (GroupApi.Group) -> Unit
         ) {
@@ -63,8 +67,15 @@ internal class AdminGroupAdapter(
             }
             binding.textAdminEntryMeta.text = "$members · $permissions"
 
-            binding.root.setOnClickListener { onEdit(group) }
-            binding.buttonAdminEntryDelete.setOnClickListener { onDelete(group) }
+            if (canManage) {
+                binding.root.setOnClickListener { onEdit(group) }
+                binding.buttonAdminEntryDelete.visibility = View.VISIBLE
+                binding.buttonAdminEntryDelete.setOnClickListener { onDelete(group) }
+            } else {
+                binding.root.setOnClickListener(null)
+                binding.root.isClickable = false
+                binding.buttonAdminEntryDelete.visibility = View.GONE
+            }
         }
     }
 }

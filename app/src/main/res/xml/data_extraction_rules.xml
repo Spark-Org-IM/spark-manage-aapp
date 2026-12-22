@@ -1,19 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android 12+ backup / transfer rules.
+
+   Session and push tokens are device-bound through the Keystore master key, so
+   copying their ciphertext would break the app after a restore. The admin inbox
+   is excluded as well: it holds events and deep links scoped to the old account.
 -->
 <data-extraction-rules>
-  <cloud-backup>
-    <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
-  </cloud-backup>
-  <!--
+    <cloud-backup>
+        <exclude domain="sharedpref" path="spark_sessions.xml" />
+        <exclude domain="sharedpref" path="spark_forum_session.xml" />
+        <exclude domain="sharedpref" path="spark_push.xml" />
+        <exclude domain="sharedpref" path="spark_admin_inbox.xml" />
+    </cloud-backup>
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="spark_sessions.xml" />
+        <exclude domain="sharedpref" path="spark_forum_session.xml" />
+        <exclude domain="sharedpref" path="spark_push.xml" />
+        <exclude domain="sharedpref" path="spark_admin_inbox.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

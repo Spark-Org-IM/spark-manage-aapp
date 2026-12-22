@@ -36,6 +36,14 @@ internal class AdminEntryAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val rows = ArrayList<AdminListRow>()
+    private var canUpdate = true
+    private var canDelete = true
+
+    fun setPermissions(update: Boolean, delete: Boolean) {
+        canUpdate = update
+        canDelete = delete
+        notifyDataSetChanged()
+    }
 
     fun submit(newRows: List<AdminListRow>) {
         rows.clear()
@@ -70,7 +78,7 @@ internal class AdminEntryAdapter(
         when (val row = rows[position]) {
             is AdminListRow.Header -> (holder as HeaderHolder).bind(row.title)
             is AdminListRow.Entry ->
-                (holder as EntryHolder).bind(row.item, onEdit, onDelete)
+                (holder as EntryHolder).bind(row.item, canUpdate, canDelete, onEdit, onDelete)
         }
     }
 
@@ -89,6 +97,8 @@ internal class AdminEntryAdapter(
 
         fun bind(
             item: AdminSummary,
+            canUpdate: Boolean,
+            canDelete: Boolean,
             onEdit: (AdminSummary) -> Unit,
             onDelete: (AdminSummary) -> Unit
         ) {
@@ -98,7 +108,15 @@ internal class AdminEntryAdapter(
             binding.textAdminEntryMeta.text = buildMeta(context, item)
             binding.textAdminEntrySlug.visibility =
                 if (item.slug.isBlank()) View.GONE else View.VISIBLE
-            binding.root.setOnClickListener { onEdit(item) }
+            if (canUpdate) {
+                binding.root.setOnClickListener { onEdit(item) }
+                binding.root.isClickable = true
+            } else {
+                binding.root.setOnClickListener(null)
+                binding.root.isClickable = false
+            }
+            binding.buttonAdminEntryDelete.visibility =
+                if (canDelete) View.VISIBLE else View.GONE
             binding.buttonAdminEntryDelete.setOnClickListener { onDelete(item) }
         }
 

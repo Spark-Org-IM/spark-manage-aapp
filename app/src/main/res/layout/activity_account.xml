@@ -16,6 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle"
         app:title="@string/account_title" />
 
     <com.google.android.material.tabs.TabLayout

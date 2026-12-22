@@ -15,6 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleTextAppearance="@style/TextAppearance.Spark.CardTitle"
         app:title="@string/admin_forum_title" />
 
     <LinearLayout
@@ -23,15 +24,18 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp">
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_m"
+        android:paddingBottom="@dimen/space_xs">
 
         <EditText
+            style="@style/Widget.Spark.Input"
             android:id="@+id/edit_admin_forum_search"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="@dimen/space_xs"
             android:hint="@string/admin_forum_search_hint"
             android:imeOptions="actionSearch"
             android:inputType="text"
@@ -86,9 +90,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.Spark.Body" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_admin_forum_sign_in"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -96,7 +100,7 @@
                 android:text="@string/admin_forum_sign_in"
                 android:visibility="gone" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_admin_forum_retry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

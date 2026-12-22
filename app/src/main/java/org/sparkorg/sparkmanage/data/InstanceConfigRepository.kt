@@ -54,21 +54,25 @@ internal object InstanceConfigRepository {
      *  - `custom_home_url` becomes the main manual override;
      *  - `updated_home_url` becomes the cached auto main.
      * The old `domain.json` default is replaced by the new services.json.
+     *
+     * Saved addresses are NEVER rewritten here: a stored URL is part of the
+     * instance's identity, and silently changing it would detach the address
+     * from the credentials the user saved for it.
      */
     private fun migrateIfNeeded(context: Context) {
         val target = prefs(context)
-        if (target.getBoolean(KEY_MIGRATED, false)) return
+        if (!target.getBoolean(KEY_MIGRATED, false)) {
+            val old = context.applicationContext
+                .getSharedPreferences("spark_settings", Context.MODE_PRIVATE)
+            val custom = normalizeUrl(old.getString("custom_home_url", null))
+            val synced = normalizeUrl(old.getString("updated_home_url", null))
 
-        val old = context.applicationContext
-            .getSharedPreferences("spark_settings", Context.MODE_PRIVATE)
-        val custom = normalizeUrl(old.getString("custom_home_url", null))
-        val synced = normalizeUrl(old.getString("updated_home_url", null))
-
-        val editor = target.edit()
-        if (custom != null) editor.putString(KEY_MAIN_OVERRIDE, custom)
-        if (synced != null) editor.putString(KEY_AUTO_MAIN, synced)
-        editor.putBoolean(KEY_MIGRATED, true)
-        editor.apply()
+            val editor = target.edit()
+            if (custom != null) editor.putString(KEY_MAIN_OVERRIDE, custom)
+            if (synced != null) editor.putString(KEY_AUTO_MAIN, synced)
+            editor.putBoolean(KEY_MIGRATED, true)
+            editor.apply()
+        }
     }
 
     /** The sync endpoint, always a usable value. */

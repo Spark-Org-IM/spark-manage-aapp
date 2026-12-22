@@ -45,6 +45,31 @@ internal object SiteAuthApi {
             cookie = null
         )
 
+    /**
+     * Exchanges username + password for a personal token in ONE request
+     * (`POST /api/v2/auth/token`).
+     *
+     * Unlike login-then-mint this needs no browser session and no sudo
+     * elevation, so it works for an account without a second factor. A TOTP
+     * account is refused with `403 login_requires_2fa`; the caller then falls
+     * back to [login] + [loginTwoFactor].
+     */
+    fun loginForToken(
+        baseUrl: String,
+        username: String,
+        password: String,
+        label: String
+    ): Response =
+        postJson(
+            "$baseUrl/api/v2/auth/token",
+            JSONObject().apply {
+                put("username", username)
+                put("password", password)
+                if (label.isNotBlank()) put("label", label)
+            },
+            cookie = null
+        )
+
     fun loginTwoFactor(baseUrl: String, cookie: String, code: String): Response =
         postJson(
             "$baseUrl/api/v2/auth/login/2fa",

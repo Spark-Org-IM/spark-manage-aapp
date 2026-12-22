@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 站点设置页（settings.manage）。 -->
+<resources>
+    <string name="settings_page_title">站点设置</string>
+    <string name="settings_page_degraded">数据库不可达，当前从本机缓存读取设置；恢复前保存不会写入。</string>
+    <string name="settings_page_load_failed">无法加载设置：%1$s</string>
+    <string name="settings_page_retry">重试</string>
+    <string name="settings_page_source">来源：%1$s</string>
+    <string name="settings_page_configured">已配置</string>
+    <string name="settings_page_not_configured">未配置</string>
+    <string name="settings_page_save">保存</string>
+    <string name="settings_page_saved">设置已保存</string>
+    <string name="settings_page_save_failed">保存失败：%1$s</string>
+    <string name="settings_page_reset">重置为配置文件</string>
+    <string name="settings_page_reset_title">重置这一项？</string>
+    <string name="settings_page_reset_message">将删除数据库中的覆盖值，回退到 config.local.php。</string>
+    <string name="settings_page_reset_done">已重置，正在重新加载…</string>
+    <string name="settings_page_test">发送测试</string>
+    <string name="settings_page_test_sent">测试结果：%1$s</string>
+    <string name="settings_page_test_failed">测试失败：%1$s</string>
+    <string name="settings_page_secret_keep">保持原样即保留已存值</string>
+    <string name="settings_page_entries_note">该项是多目标列表，客户端暂不支持编辑；请到网页端修改。</string>
+    <string name="settings_page_oauth_note">第三方登录（OAuth 提供方、回调地址、client 凭据）在网页端“设置 → OAuth”中配置；给第三方应用用的 OAuth 客户端在“站点工具 → OAuth 客户端”。</string>
+
+    <string name="settings_page_section_site">站点地址</string>
+    <string name="settings_page_section_smtp">邮件发送（SMTP）</string>
+    <string name="settings_page_section_ntfy">运维通知（ntfy）</string>
+    <string name="settings_page_section_registration">注册</string>
+    <string name="settings_page_section_experimental">实验性功能</string>
+    <string name="settings_page_section_legacy">旧版兼容</string>
+    <string name="settings_page_section_errors">错误跳转</string>
+
+    <string name="settings_page_f_site_url">站点地址（https://…）</string>
+    <string name="settings_page_f_smtp_host">主机</string>
+    <string name="settings_page_f_smtp_port">端口</string>
+    <string name="settings_page_f_smtp_encryption">加密</string>
+    <string name="settings_page_f_smtp_username">账号</string>
+    <string name="settings_page_f_smtp_password">密码</string>
+    <string name="settings_page_f_smtp_from">发件人地址</string>
+    <string name="settings_page_f_smtp_verify_peer">校验证书</string>
+    <string name="settings_page_f_smtp_helo">EHLO 名称（留空 = 自动）</string>
+    <string name="settings_page_f_ntfy_server">通知服务器</string>
+    <string name="settings_page_f_ntfy_topic">主题</string>
+    <string name="settings_page_f_ntfy_token">访问令牌</string>
+    <string name="settings_page_f_ntfy_click">点击跳转地址</string>
+    <string name="settings_page_f_ntfy_timeout">超时（秒）</string>
+    <string name="settings_page_f_registration_enabled">允许自助注册</string>
+    <string name="settings_page_f_registration_require_email_verification">注册需要邮箱验证码</string>
+    <string name="settings_page_f_experimental_force_http">强制以 HTTP 部署</string>
+    <string name="settings_page_f_legacy_instance_url">老版本实例地址</string>
+    <string name="settings_page_f_errors_sql">数据库异常</string>
+    <string name="settings_page_f_errors_404">页面不存在（404）</string>
+    <string name="settings_page_f_errors_403">无权限（403）</string>
+    <string name="settings_page_f_errors_405">方法不对（405）</string>
+    <string name="settings_page_f_errors_419">CSRF 校验失败（419）</string>
+    <string name="settings_page_f_errors_500">其他未捕获异常（500）</string>
+
+    <string name="settings_page_section_sudo">Sudo 验证等级</string>
+    <string name="settings_page_section_links">页脚链接</string>
+    <string name="settings_page_section_oauth">OAuth 第三方登录</string>
+    <string name="settings_page_section_webhooks">出站地址与内网访问</string>
+    <string name="settings_page_need_title">必须达到的积分要求</string>
+    <string name="settings_page_readonly">只读：当前账号无权管理这一项。</string>
+    <string name="settings_page_no_fields">该项没有可编辑字段。</string>
+    <string name="settings_page_field_invalid">“%1$s”需要填写有效数字。</string>
+    <string name="settings_page_severity_danger">危险</string>
+    <string name="settings_page_severity_warning">警告</string>
+    <string name="settings_page_f_sudo_password">密码</string>
+    <string name="settings_page_f_sudo_totp">两步验证码</string>
+    <string name="settings_page_f_sudo_email">邮箱验证码</string>
+    <string name="settings_page_f_sudo_passkey">通行密钥</string>
+    <string name="settings_page_f_sudo_app">手机 App 批准</string>
+    <string name="settings_page_f_sudo_gpg">PGP 签名</string>
+    <string name="settings_page_f_sudo_oauth">OAuth 登录</string>
+    <string name="settings_page_f_sudo_need_no2fa">无 2FA 登录时 sudo 所需积分</string>
+    <string name="settings_page_f_sudo_need_2fa">2FA 登录时 sudo 所需积分</string>
+    <string name="settings_page_f_sudo_need_policy">安全设置类操作所需积分</string>
+    <string name="settings_page_f_links_status_url">服务状态页地址（留空 = 内置地址）</string>
+    <string name="settings_page_f_links_extra">额外页脚链接（每行一个：标题|URL）</string>
+    <string name="settings_page_f_webhooks_admin_allow_private">管理员可访问内网地址</string>
+    <string name="settings_page_f_webhooks_user_allow_hosts">普通用户可用的内网地址（每行一个）</string>
+    <string name="settings_page_f_oauth_redirect_uri">旧版回调地址（兼容保留）</string>
+    <string name="settings_page_ntfy_add">添加推送目标</string>
+    <string name="settings_page_ntfy_entries_intro">每个目标独立配置服务器 / 主题 / 令牌，并选择要接收的级别。令牌留空 = 保持原值；全空行保存即删除；级别一个都不勾 = 订阅全部级别。</string>
+    <string name="settings_page_oauth_entries_intro">每行一个提供商。Client Secret 留空 = 保留原值；回调地址 = 全局站点地址 + /oauth/callback/{id}，id 留空会在保存时按名称生成。</string>
+    <string name="settings_page_entry_id">标识：%1$s</string>
+    <string name="settings_page_entry_id_new">标识：保存后生成</string>
+    <string name="settings_page_entry_name">名称</string>
+    <string name="settings_page_entry_enabled">启用这个目标</string>
+    <string name="settings_page_entry_server">通知服务器</string>
+    <string name="settings_page_entry_topic">主题</string>
+    <string name="settings_page_entry_token">访问令牌（留空 = 保持原值）</string>
+    <string name="settings_page_entry_click">点击跳转地址（可选）</string>
+    <string name="settings_page_entry_timeout">超时（秒）</string>
+    <string name="settings_page_entry_levels">订阅级别（不勾 = 全部）</string>
+    <string name="settings_page_level_error">错误（500 / 数据库故障）</string>
+    <string name="settings_page_level_warn">警告（删除、撤销、令牌、2FA 等敏感变更）</string>
+    <string name="settings_page_level_info">信息（日常保存、登录、OAuth 等）</string>
+    <string name="settings_page_entry_label">显示名称</string>
+    <string name="settings_page_entry_client_id">Client ID</string>
+    <string name="settings_page_entry_client_secret">Client Secret（留空 = 保持原值）</string>
+    <string name="settings_page_entry_scope">scope（留空用默认）</string>
+    <string name="settings_page_entry_authorize">授权端点 authorize</string>
+    <string name="settings_page_entry_token_endpoint">令牌端点 token</string>
+    <string name="settings_page_entry_userinfo">用户信息端点 userinfo</string>
+    <string name="settings_page_entry_sudo_points">sudo 分值（留空 = 跟随全局；0 = 不参与 sudo）</string>
+    <string name="settings_page_entry_callback">回调地址：%1$s</string>
+    <string name="settings_page_entry_callback_pending">保存后生成回调地址。</string>
+    <string name="settings_page_copy">复制</string>
+    <string name="settings_page_copied">已复制。</string>
+    <string name="settings_page_entry_delete">删除这一行</string>
+    <string name="settings_page_entry_test">测试这个目标</string>
+    <string name="settings_page_oauth_add">添加提供商</string>
+</resources>

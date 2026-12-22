@@ -7,4 +7,28 @@
 
     <!-- Vertical gap between two consecutive images on a detail screen. -->
     <dimen name="news_detail_image_spacing">12dp</dimen>
+
+    <!-- Spark spacing scale: one source for every screen. -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+
+    <!-- Page and card geometry. -->
+    <dimen name="screen_margin">20dp</dimen>
+    <dimen name="card_corner_radius">20dp</dimen>
+    <dimen name="card_gap">6dp</dimen>
+    <dimen name="drawer_width">304dp</dimen>
+
+    <!-- Accessibility: every tappable row/icon is at least 48dp. -->
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="icon_s">20dp</dimen>
+    <dimen name="icon_m">24dp</dimen>
+    <dimen name="icon_l">40dp</dimen>
+
+    <!-- Markdown editor: outlined card radius and 44dp toolbar buttons. -->
+    <dimen name="editor_corner_radius">16dp</dimen>
+    <dimen name="editor_tool_height">44dp</dimen>
 </resources>

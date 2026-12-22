@@ -1,13 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android Auto Backup rules (API 23–30).
+
+   EncryptedSharedPreferences files are deliberately excluded: their master key
+   lives in the Android Keystore and is never backed up, so restoring the
+   ciphertext on another device would leave undecryptable entries (and the
+   library can throw while opening the file). The local admin inbox is excluded
+   too: it carries site events and deep links that belong to the old account.
 -->
 <full-backup-content>
-  <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="sharedpref" path="spark_sessions.xml" />
+    <exclude domain="sharedpref" path="spark_forum_session.xml" />
+    <exclude domain="sharedpref" path="spark_push.xml" />
+    <exclude domain="sharedpref" path="spark_admin_inbox.xml" />
 </full-backup-content>

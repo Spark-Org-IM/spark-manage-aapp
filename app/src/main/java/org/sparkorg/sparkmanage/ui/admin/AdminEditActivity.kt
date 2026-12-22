@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -20,13 +21,17 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import org.json.JSONArray
 import org.json.JSONObject
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminApi
 import org.sparkorg.sparkmanage.data.AdminRawResult
+import org.sparkorg.sparkmanage.data.AdminUserApi
 import org.sparkorg.sparkmanage.data.AppLanguageManager
 import org.sparkorg.sparkmanage.data.AppLog
 import org.sparkorg.sparkmanage.data.AppThemeManager
 import org.sparkorg.sparkmanage.data.ContentKind
 import org.sparkorg.sparkmanage.databinding.ActivityAdminEditBinding
+import org.sparkorg.sparkmanage.ui.SparkUi
+import org.sparkorg.sparkmanage.ui.widget.MarkdownEditorBar
 import org.sparkorg.sparkmanage.util.applyEdgeToEdge
 import java.net.HttpURLConnection
 import java.util.concurrent.ExecutorService
@@ -84,6 +89,7 @@ class AdminEditActivity : AppCompatActivity() {
     private var rawComplete = true
     private var ready = false
     private var saving = false
+    private var canSave = false
     private var initialSnapshot: String? = null
 
     private lateinit var languageContainer: LinearLayout
@@ -99,6 +105,11 @@ class AdminEditActivity : AppCompatActivity() {
     private var imagesInput: EditText? = null
 
     private var nameInput: EditText? = null
+    /** Account picker for contacts: current id, label and the loaded candidates. */
+    private var contactUserId: Int = 0
+    private var contactUserLabel: String = ""
+    private var contactUserValue: TextView? = null
+    private var contactUsers: List<AdminUserApi.UserSummary>? = null
     private var telInput: EditText? = null
     private var emailInput: EditText? = null
     private var homepageInput: EditText? = null
@@ -151,6 +162,7 @@ class AdminEditActivity : AppCompatActivity() {
         }
         binding.toolbarAdminEdit.setNavigationOnClickListener { attemptExit() }
         binding.buttonAdminSave.setOnClickListener { save() }
+        loadSavePermission()
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -162,6 +174,29 @@ class AdminEditActivity : AppCompatActivity() {
         )
 
         loadRaw()
+    }
+
+    /**
+     * Creating a new slug needs `{kind}.create`, editing an existing one
+     * `{kind}.update`; the save button is hidden without the matching grant.
+     */
+    private fun loadSavePermission() {
+        val required = if (editingSlug == null) {
+            kind.createPermission
+        } else {
+            kind.updatePermission
+        }
+        binding.buttonAdminSave.visibility = View.GONE
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission(required) == true
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                canSave = allowed
+                binding.buttonAdminSave.visibility =
+                    if (allowed) View.VISIBLE else View.GONE
+            }
+        }
     }
 
     /* ── loading ──────────────────────────────────────────────────────── */
@@ -273,9 +308,10 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun addWarning() {
-        val warning = TextView(this).apply {
-            text = getString(R.string.admin_raw_fallback)
-            textSize = 13f
+        val warning = SparkUi.body(this, getString(R.string.admin_raw_fallback)).apply {
+            setTextColor(SparkUi.attrColor(this@AdminEditActivity, com.google.android.material.R.attr.colorError))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = getDrawable(R.drawable.bg_spark_input)
         }
         addToForm(warning, topMarginDp = 0)
     }
@@ -298,7 +334,7 @@ class AdminEditActivity : AppCompatActivity() {
     private fun addLanguageSection() {
         addLabel(getString(R.string.admin_field_language))
 
-        val spinner = Spinner(this)
+        val spinner = SparkUi.spinner(this)
         spinner.adapter = ArrayAdapter(
             this,
             R.layout.item_language_dropdown,
@@ -338,17 +374,20 @@ class AdminEditActivity : AppCompatActivity() {
     private fun renderLanguageFields() {
         languageContainer.removeAllViews()
         languageFields.clear()
-        for ((key, labelRes, multiline) in languageFieldSpecs()) {
-            val label = TextView(this).apply {
-                text = getString(labelRes)
-                textSize = 15f
-                setTypeface(typeface, Typeface.BOLD)
-            }
+        for (spec in languageFieldSpecs()) {
+            val label = SparkUi.formLabel(this, getString(spec.labelRes))
             languageContainer.addView(label, formParams(14))
 
-            val input = createInput(readLangValue(key), multiline, numeric = false)
-            languageContainer.addView(input, formParams(4))
-            languageFields[key] = input
+            val input = createInput(readLangValue(spec.key), spec.multiline, numeric = false)
+            if (spec.markdown) {
+                val toolbar = MarkdownEditorBar(this)
+                toolbar.attach(input)
+                languageContainer.addView(toolbar, formParams(6))
+                languageContainer.addView(input, formParams(8))
+            } else {
+                languageContainer.addView(input, formParams(4))
+            }
+            languageFields[spec.key] = input
         }
     }
 
@@ -368,7 +407,7 @@ class AdminEditActivity : AppCompatActivity() {
         addToForm(activeSwitch!!, topMarginDp = 18)
 
         addLabel(getString(R.string.admin_field_date_accuracy))
-        accuracySpinner = Spinner(this).apply {
+        accuracySpinner = SparkUi.spinner(this).apply {
             adapter = ArrayAdapter(
                 this@AdminEditActivity,
                 R.layout.item_language_dropdown,
@@ -414,8 +453,11 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun buildContactFields() {
-        addLabel(getString(R.string.admin_field_name))
+        addContactUserRow()
+
+        addLabel(getString(R.string.admin_contact_name))
         nameInput = createInput(raw.optString("name"), multiline = false, numeric = false)
+        nameInput!!.hint = getString(R.string.admin_contact_name_hint)
         addToForm(nameInput!!, topMarginDp = 4)
 
         addLabel(getString(R.string.admin_field_priority))
@@ -449,6 +491,241 @@ class AdminEditActivity : AppCompatActivity() {
             numeric = false
         )
         addToForm(pgpKeyInput!!, topMarginDp = 4)
+    }
+
+    /**
+     * "账号为主" (2026-12-03 web update): a contact may be linked to a site
+     * account; the public card then shows that account's avatar and nickname
+     * and a blank display name inherits the nickname.
+     *
+     * The numeric id is the only stable key the save endpoint accepts. The
+     * site's user API does not return ids yet (see `~/Reslove/needch.md`), so
+     * the picker only appears when the rows carry one; otherwise the operator
+     * can type the id, and the server still validates it.
+     */
+    private fun addContactUserRow() {
+        contactUserId = raw.optInt("userId", 0)
+        contactUserLabel = ""
+        addLabel(getString(R.string.admin_contact_user))
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        contactUserValue = SparkUi.body(this, contactUserText())
+        row.addView(
+            contactUserValue!!,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        row.addView(SparkUi.button(this, SparkUi.ButtonStyle.OUTLINED).apply {
+            text = getString(R.string.admin_contact_user_choose)
+            setOnClickListener { chooseContactUser() }
+        })
+        row.addView(SparkUi.button(this, SparkUi.ButtonStyle.TEXT).apply {
+            text = getString(R.string.admin_contact_user_clear)
+            setOnClickListener {
+                contactUserId = 0
+                contactUserLabel = ""
+                contactUserValue?.text = contactUserText()
+            }
+        })
+        addToForm(row, topMarginDp = 4)
+        prefetchContactUsers()
+    }
+
+    private fun contactUserText(): String = when {
+        contactUserId <= 0 -> getString(R.string.admin_contact_user_none)
+        contactUserLabel.isNotBlank() -> "$contactUserId · $contactUserLabel"
+        else -> getString(R.string.admin_contact_user_id, contactUserId)
+    }
+
+    /** Loads all site accounts once so the picker and labels can resolve ids. */
+    private fun prefetchContactUsers() {
+        executor.execute {
+            val users = loadContactUsers()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                contactUsers = users
+                val found = users?.firstOrNull { it.id == contactUserId.toLong() }
+                if (found != null) {
+                    contactUserLabel = found.displayName
+                    contactUserValue?.text = contactUserText()
+                }
+            }
+        }
+    }
+
+    /** Pages through `/api/v2/users.json`; null when the first call fails. */
+    private fun loadContactUsers(): List<AdminUserApi.UserSummary>? {
+        val out = ArrayList<AdminUserApi.UserSummary>()
+        var offset = 0
+        var pages = 0
+        while (pages < 20) {
+            when (val result = AdminUserApi.list(applicationContext, AdminUserApi.PAGE_SIZE, offset)) {
+                is AdminUserApi.Result.Ok -> {
+                    out.addAll(result.value.users)
+                    if (!result.value.hasMore || result.value.users.isEmpty()) return out
+                    offset += result.value.users.size
+                }
+                else -> return if (out.isEmpty()) null else out
+            }
+            pages++
+        }
+        return out
+    }
+
+    private fun chooseContactUser() {
+        val users = contactUsers
+        if (users != null && users.isNotEmpty() && users.none { it.id <= 0L }) {
+            showContactUserList(users)
+            return
+        }
+        if (users == null) {
+            // The full list needs `users.manage`; content editors may not have
+            // it. Fall back to the login-only search endpoint (0.10.2 adds id).
+            showContactUserSearchDialog()
+            return
+        }
+        showContactUserIdDialog()
+    }
+
+    private fun showContactUserList(users: List<AdminUserApi.UserSummary>) {
+        val labels = ArrayList<String>(users.size + 1)
+        labels.add(getString(R.string.admin_contact_user_none))
+        var selected = 0
+        users.forEachIndexed { index, user ->
+            labels.add("${user.id} · ${user.displayName} (@${user.username})")
+            if (user.id == contactUserId.toLong()) selected = index + 1
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                if (index == 0) {
+                    contactUserId = 0
+                    contactUserLabel = ""
+                } else {
+                    val user = users[index - 1]
+                    contactUserId = user.id.toInt()
+                    contactUserLabel = user.displayName
+                }
+                contactUserValue?.text = contactUserText()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /** Search-as-you-type picker for editors without `users.manage`. */
+    private fun showContactUserSearchDialog() {
+        val input = SparkUi.input(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT
+            hint = getString(R.string.admin_contact_user_search_hint)
+        }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setView(wrap)
+            .setPositiveButton(R.string.admin_contact_user_search_action, null)
+            .setNeutralButton(R.string.admin_contact_user_manual_action) { _, _ ->
+                showContactUserIdDialog()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            button.setOnClickListener {
+                val query = input.text?.toString()?.trim().orEmpty()
+                if (query.isEmpty()) {
+                    input.error = getString(R.string.admin_contact_user_search_hint)
+                    return@setOnClickListener
+                }
+                button.isEnabled = false
+                executor.execute {
+                    val result = AdminUserApi.search(
+                        applicationContext,
+                        currentLanguage.ifBlank { defaultLanguage },
+                        query
+                    )
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        button.isEnabled = true
+                        when (result) {
+                            is AdminUserApi.Result.Ok -> {
+                                if (result.value.isEmpty()) {
+                                    Toast.makeText(
+                                        this,
+                                        R.string.admin_contact_user_search_empty,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    dialog.dismiss()
+                                    showContactUserSearchResults(result.value)
+                                }
+                            }
+                            else -> Toast.makeText(
+                                this,
+                                R.string.admin_contact_user_search_failed,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showContactUserSearchResults(hits: List<AdminUserApi.UserSearchHit>) {
+        val labels = ArrayList<String>(hits.size + 1)
+        labels.add(getString(R.string.admin_contact_user_none))
+        var selected = 0
+        hits.forEachIndexed { index, hit ->
+            labels.add(hit.label)
+            if (hit.id == contactUserId.toLong()) selected = index + 1
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                if (index == 0) {
+                    contactUserId = 0
+                    contactUserLabel = ""
+                } else {
+                    val hit = hits[index - 1]
+                    contactUserId = hit.id.toInt()
+                    contactUserLabel = hit.displayName
+                }
+                contactUserValue?.text = contactUserText()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /** Fallback when ids are unavailable: type the numeric account id. */
+    private fun showContactUserIdDialog() {
+        val input = SparkUi.input(this, numeric = true).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.admin_contact_user_hint)
+            setText(contactUserId.takeIf { it > 0 }?.toString().orEmpty())
+        }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_contact_user)
+            .setMessage(R.string.admin_contact_user_manual)
+            .setView(wrap)
+            .setPositiveButton(R.string.admin_save) { _, _ ->
+                contactUserId = input.text?.toString()?.trim()?.toIntOrNull() ?: 0
+                contactUserLabel = ""
+                contactUserValue?.text = contactUserText()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun buildPlatformFields() {
@@ -492,21 +769,22 @@ class AdminEditActivity : AppCompatActivity() {
     private data class LanguageFieldSpec(
         val key: String,
         val labelRes: Int,
-        val multiline: Boolean
+        val multiline: Boolean,
+        val markdown: Boolean = false
     )
 
     private fun languageFieldSpecs(): List<LanguageFieldSpec> = when (kind) {
         ContentKind.NEWS -> listOf(
             LanguageFieldSpec("title", R.string.admin_field_title, false),
-            LanguageFieldSpec("desc", R.string.admin_field_desc, true),
-            LanguageFieldSpec("place.desc", R.string.admin_field_place_desc, true)
+            LanguageFieldSpec("desc", R.string.admin_field_desc, true, markdown = true),
+            LanguageFieldSpec("place.desc", R.string.admin_field_place_desc, true, markdown = true)
         )
         ContentKind.CONTACT -> listOf(
             LanguageFieldSpec("title", R.string.admin_field_role, false)
         )
         ContentKind.PLATFORM -> listOf(
             LanguageFieldSpec("name", R.string.admin_field_name, false),
-            LanguageFieldSpec("desc", R.string.admin_field_description, true),
+            LanguageFieldSpec("desc", R.string.admin_field_description, true, markdown = true),
             LanguageFieldSpec("button", R.string.admin_field_button, false)
         )
     }
@@ -515,12 +793,7 @@ class AdminEditActivity : AppCompatActivity() {
     private fun languageKeys(): List<String> = languageFieldSpecs().map { it.key }
 
     private fun addLabel(text: String) {
-        val label = TextView(this).apply {
-            this.text = text
-            textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
-        }
-        addToForm(label, topMarginDp = 18)
+        addToForm(SparkUi.formLabel(this, text), topMarginDp = 18)
     }
 
     private fun addToForm(view: View, topMarginDp: Int) {
@@ -539,20 +812,8 @@ class AdminEditActivity : AppCompatActivity() {
         value: String,
         multiline: Boolean,
         numeric: Boolean
-    ): EditText = EditText(this).apply {
+    ): EditText = SparkUi.input(this, multiline = multiline, numeric = numeric).apply {
         setText(value)
-        if (numeric) {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            maxLines = 1
-        } else if (multiline) {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            gravity = Gravity.TOP or Gravity.START
-            minLines = 3
-            maxLines = 12
-        } else {
-            inputType = InputType.TYPE_CLASS_TEXT
-            maxLines = 1
-        }
     }
 
     private fun dp(value: Int): Int =
@@ -614,6 +875,7 @@ class AdminEditActivity : AppCompatActivity() {
                 imagesInput?.let { raw.put("images", parseImages(it.text?.toString().orEmpty())) }
             }
             ContentKind.CONTACT -> {
+                if (contactUserId > 0) raw.put("userId", contactUserId) else raw.remove("userId")
                 nameInput?.let { raw.put("name", it.text?.toString()?.trim().orEmpty()) }
                 telInput?.let { raw.put("tel", parseLines(it.text)) }
                 emailInput?.let { raw.put("email", parseLines(it.text)) }
@@ -769,7 +1031,7 @@ class AdminEditActivity : AppCompatActivity() {
     }
 
     private fun save() {
-        if (saving) return
+        if (saving || !canSave) return
         captureAll()
 
         val slug = slugInput.text?.toString()?.trim().orEmpty()
@@ -811,17 +1073,9 @@ class AdminEditActivity : AppCompatActivity() {
             return false
         }
 
-        if (kind == ContentKind.CONTACT) {
-            val name = nameInput?.text?.toString()?.trim().orEmpty()
-            if (name.isEmpty()) {
-                nameInput?.let {
-                    it.error = getString(R.string.admin_error_name)
-                    it.requestFocus()
-                }
-                return false
-            }
-            return true
-        }
+        // Contacts may leave the display name blank: the site then reuses the
+        // linked account's nickname (web "账号为主" form, 2026-12-03).
+        if (kind == ContentKind.CONTACT) return true
 
         // News and platform need their primary i18n field in the site's
         // default language; other languages may be left empty.

@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:ellipsize="end"
     android:maxLines="1"
-    android:paddingStart="16dp"
+    android:paddingStart="@dimen/space_l"
     android:paddingTop="14dp"
-    android:paddingEnd="16dp"
+    android:paddingEnd="@dimen/space_l"
     android:paddingBottom="14dp"
-    android:textAppearance="?attr/textAppearanceBodyLarge" />
+    android:textAppearance="@style/TextAppearance.Spark.Body" />

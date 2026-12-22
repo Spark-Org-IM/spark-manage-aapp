@@ -1,2 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<!-- Spark design system palette: brand blue/teal, cool neutral surfaces and
+     semantic notice levels shared with the Android client. -->
+<resources>
+    <!-- Notice levels shown by the notice centre. -->
+    <color name="notice_info">#3B82F6</color>
+    <color name="notice_success">#22C55E</color>
+    <color name="notice_warn">#F59E0B</color>
+    <color name="notice_danger">#EF4444</color>
+    <color name="notice_unread">#EF4444</color>
+
+    <!-- Brand palette: the blue used by the notice stripe and the launcher,
+         with Material 3 role pairs for light mode. -->
+    <color name="brand_primary">#0B6BCB</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#D6E3FF</color>
+    <color name="brand_on_primary_container">#001B3D</color>
+    <color name="brand_secondary">#0E7490</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="brand_secondary_container">#C7F0FA</color>
+    <color name="brand_on_secondary_container">#001F26</color>
+
+    <!-- Cool neutral surfaces: the default M3 light palette is purple-tinted,
+         which fights the blue/teal brand. -->
+    <color name="app_light_background">#FFF7F9FC</color>
+    <color name="app_light_surface">#FFF7F9FC</color>
+    <color name="app_light_container_low">#FFF1F4F9</color>
+    <color name="app_light_container">#FFEBEFF6</color>
+    <color name="app_light_container_high">#FFE3E8F0</color>
+    <color name="app_light_container_highest">#FFDCE2EC</color>
+    <color name="app_light_on_surface">#FF1A1C1E</color>
+    <color name="app_light_on_surface_variant">#FF43474E</color>
+    <color name="app_light_outline">#FF73777F</color>
+    <color name="app_light_outline_variant">#FFC3C7CF</color>
+</resources>

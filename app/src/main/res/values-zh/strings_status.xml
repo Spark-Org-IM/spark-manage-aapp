@@ -47,6 +47,4 @@
     <string name="instance_diff_status">状态服务器：%1$s → %2$s</string>
     <string name="instance_conflict_status">状态服务器仍有登录。请先到账号页退出登录。</string>
     <string name="admin_hub_status_summary">节点、公告与维护</string>
-    <string name="admin_hub_status_plan_title">状态页管理（计划中）</string>
-    <string name="admin_hub_status_plan_message">计划范围：管理节点、公告与维护窗口。需要 Komari 管理员账号。实施前必须先按实际部署的 Komari 版本验证管理端点。</string>
 </resources>

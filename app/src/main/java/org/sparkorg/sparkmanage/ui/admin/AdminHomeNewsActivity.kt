@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.sparkorg.sparkmanage.R
+import org.sparkorg.sparkmanage.data.AccountRepository
 import org.sparkorg.sparkmanage.data.AdminApi
 import org.sparkorg.sparkmanage.data.AdminResponse
 import org.sparkorg.sparkmanage.data.AppLanguageManager
@@ -31,7 +32,7 @@ import java.util.concurrent.Executors
  * submitted array is a permutation of the current picks, so a 409 means the
  * list changed elsewhere; the screen refreshes and asks the user to retry.
  *
- * Requires `news.edit`; the entry point is only shown from the News tab.
+ * Requires `news.update`; the entry point is only shown from the News tab.
  */
 class AdminHomeNewsActivity : AppCompatActivity() {
 
@@ -71,7 +72,25 @@ class AdminHomeNewsActivity : AppCompatActivity() {
         binding.listAdminHomeNews.adapter = adapter
         binding.fabAdminHomeNewsAdd.setOnClickListener { showAddDialog() }
 
-        loadPicks(showSpinner = true)
+        checkPermissionAndLoad()
+    }
+
+    private fun checkPermissionAndLoad() {
+        setLoading(true)
+        executor.execute {
+            val profile = AccountRepository.loadProfile(applicationContext, "home")
+            val allowed = profile?.hasPermission("news.update") == true
+            mainHandler.post {
+                if (isFinishing || isDestroyed) return@post
+                setLoading(false)
+                if (!allowed) {
+                    showMessage(getString(R.string.admin_error_forbidden))
+                    finish()
+                    return@post
+                }
+                loadPicks(showSpinner = true)
+            }
+        }
     }
 
     /** Reloads the picks (public fields plus editor candidates). */

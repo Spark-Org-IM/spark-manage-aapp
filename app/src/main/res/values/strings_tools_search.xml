@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_search_page_title">Global search</string>
+    <string name="tools_search_query_hint">Search…</string>
+    <string name="tools_search_action">Search</string>
+    <string name="tools_search_initial">Choose a target, enter a term and search.</string>
+    <string name="tools_search_need_query">Enter a search term.</string>
+    <string name="tools_search_targets_failed">Could not load the search targets.</string>
+    <string name="tools_search_targets_empty">No search target is available to this account.</string>
+    <string name="tools_search_empty">No results for “%1$s”.</string>
+    <string name="tools_search_error">Search failed: %1$s</string>
+    <string name="tools_search_network_error">Cannot reach the server. Check your connection.</string>
+    <string name="tools_search_unauthorized">Sign in to the home account first.</string>
+    <string name="tools_search_forbidden">This account cannot search this area.</string>
+
+    <string name="tools_search_target_news">News</string>
+    <string name="tools_search_target_contact">Contacts</string>
+    <string name="tools_search_target_platform">Platforms</string>
+    <string name="tools_search_target_users">Users</string>
+    <string name="tools_search_target_history">History</string>
+
+    <string name="tools_search_detail_title">Result details</string>
+    <string name="tools_search_detail_close">Close</string>
+    <string name="tools_search_detail_line">%1$s: %2$s</string>
+    <string name="tools_search_detail_value_empty">—</string>
+    <string name="tools_search_history_primary">#%1$d %2$s</string>
+    <string name="tools_search_history_primary_simple">#%1$d</string>
+    <string name="tools_search_permissions_none">none</string>
+
+    <string name="tools_search_field_target">Target</string>
+    <string name="tools_search_field_slug">Slug</string>
+    <string name="tools_search_field_summary">Summary</string>
+    <string name="tools_search_field_updated_at">Updated at</string>
+    <string name="tools_search_field_updated_by">Updated by</string>
+    <string name="tools_search_field_url">URL</string>
+    <string name="tools_search_field_username">Username</string>
+    <string name="tools_search_field_display_name">Display name</string>
+    <string name="tools_search_field_role">Role</string>
+    <string name="tools_search_field_permissions">Permissions</string>
+    <string name="tools_search_field_email">E-mail</string>
+    <string name="tools_search_field_created_at">Created at</string>
+    <string name="tools_search_field_last_login_at">Last login</string>
+    <string name="tools_search_field_id">ID</string>
+    <string name="tools_search_field_entity">Entity</string>
+    <string name="tools_search_field_op">Operation</string>
+    <string name="tools_search_field_revert_of">Revert of</string>
+    <string name="tools_search_field_actor">Actor</string>
+    <string name="tools_search_field_note">Note</string>
+</resources>

@@ -13,6 +13,8 @@
     <application
         android:name="org.sparkorg.sparkmanage.SparkApplication"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -73,6 +75,88 @@
 
         <activity
             android:name="org.sparkorg.sparkmanage.ui.admin.AdminGroupEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Site accounts (users.manage; admin-only writes). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminUsersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminUserDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Notice centre and editor (settings.manage). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminNoticesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminNoticeEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Local inbox (no network). -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminInboxActivity"
+            android:exported="false" />
+
+        <!-- Site-tools hub and its seven JSON-backed pages. Each page checks its
+             own grant server-side; the hub only hides rows it knows about. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminToolsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminStatusActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminSearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminTokensActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminOauthActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminWebhooksActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminReviewsActivity"
+            android:exported="false" />
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Forum flag queue, discussion context and user management. -->
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumFlagsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumDiscussionActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="org.sparkorg.sparkmanage.ui.admin.AdminForumUsersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

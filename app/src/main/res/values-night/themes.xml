@@ -1,13 +1,25 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <!-- Base application theme. -->
   <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-    <!-- Customize your theme here. -->
-    <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Brand palette adapted to a dark surface. -->
+    <item name="colorPrimary">@color/brand_primary</item>
+    <item name="colorOnPrimary">@color/brand_on_primary</item>
+    <item name="colorPrimaryContainer">@color/brand_primary_container</item>
+    <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
+    <item name="colorSecondary">@color/brand_secondary</item>
+    <item name="colorOnSecondary">@color/brand_on_secondary</item>
+    <item name="colorSecondaryContainer">@color/brand_secondary_container</item>
+    <item name="colorOnSecondaryContainer">@color/brand_on_secondary_container</item>
+
+    <!-- Rounded inputs everywhere, including fields built in code/dialogs. -->
+    <item name="editTextStyle">@style/Widget.Spark.Input</item>
 
     <!-- Keep the status bar un-tinted: it uses the app surface instead of the
          platform default, and the icon contrast follows the night theme. -->
     <item name="android:statusBarColor">?attr/colorSurface</item>
     <item name="android:windowLightStatusBar">false</item>
+    <item name="android:navigationBarColor">@color/app_night_background</item>
+    <item name="android:windowLightNavigationBar">false</item>
   </style>
 
   <!-- Night variant: force a pure black background instead of the default
@@ -16,11 +28,16 @@
     <item name="android:windowBackground">@color/app_night_background</item>
     <item name="android:colorBackground">@color/app_night_background</item>
     <item name="colorSurface">@color/app_night_surface</item>
-    <item name="colorSurfaceContainer">@color/app_night_surface</item>
-    <item name="colorSurfaceContainerLow">@color/app_night_surface</item>
+    <!-- Keep a few steps of grey above pure black so menus, dialogs and
+         cards still read as separate surfaces. -->
+    <item name="colorSurfaceContainer">@color/app_night_container</item>
+    <item name="colorSurfaceContainerLow">@color/app_night_container_low</item>
     <item name="colorSurfaceContainerLowest">@color/app_night_surface</item>
-    <item name="colorSurfaceContainerHigh">@color/app_night_surface</item>
-    <item name="colorSurfaceContainerHighest">@color/app_night_surface</item>
+    <item name="colorSurfaceContainerHigh">@color/app_night_container_high</item>
+    <item name="colorSurfaceContainerHighest">@color/app_night_container_highest</item>
+    <item name="colorSurfaceVariant">@color/app_night_container_high</item>
+    <item name="colorOutline">@color/app_night_outline</item>
+    <item name="colorOutlineVariant">@color/app_night_outline_variant</item>
     <item name="colorOnBackground">@color/app_night_on_background</item>
     <item name="colorOnSurface">@color/app_night_on_surface</item>
     <item name="colorOnSurfaceVariant">@color/app_night_on_surface_variant</item>

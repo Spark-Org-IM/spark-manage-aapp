@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- History and revert screen. -->
+<resources>
+    <string name="tools_history_page_title">History and revert</string>
+    <string name="tools_history_filter_all">All</string>
+    <string name="tools_history_filter_news">News</string>
+    <string name="tools_history_filter_contact">Contacts</string>
+    <string name="tools_history_filter_platform">Open platform</string>
+    <string name="tools_history_search">Search</string>
+    <string name="tools_history_search_hint">Filter by slug, actor or note</string>
+    <string name="tools_history_load_more">Load more</string>
+    <string name="tools_history_empty">No history yet.</string>
+    <string name="tools_history_row_title">#%1$d %2$s</string>
+    <string name="tools_history_note_short">Note: %1$s</string>
+    <string name="tools_history_revert_of">Reverted from #%1$d</string>
+    <string name="tools_history_detail_title">Operation #%1$d</string>
+    <string name="tools_history_detail_payload">Payload</string>
+    <string name="tools_history_no_payload">(no payload)</string>
+    <string name="tools_history_detail_note">Note</string>
+    <string name="tools_history_detail_revert_of">Reverted from operation #%1$d</string>
+    <string name="tools_history_detail_created">Created at</string>
+    <string name="tools_history_detail_user">User operations cannot be reverted.</string>
+    <string name="tools_history_close">Close</string>
+    <string name="tools_history_revert_entry">Revert this entry</string>
+    <string name="tools_history_revert_all">Revert to here</string>
+    <string name="tools_history_confirm_entry_title">Revert this entry?</string>
+    <string name="tools_history_confirm_entry_message">Only %1$s (#%2$d) is restored to its state at this operation. Other entries are left unchanged.</string>
+    <string name="tools_history_confirm_all_title">Reset all content to #%1$d?</string>
+    <string name="tools_history_confirm_all_message">This resets the whole content set to the state at operation #%1$d and discards every change made after it. All news, contacts and platforms may be affected. This cannot be undone from the app.</string>
+    <string name="tools_history_revert_entry_done">Entry reverted.</string>
+    <string name="tools_history_revert_all_done">Content reverted.</string>
+    <string name="tools_history_revert_done">Reverted; %1$d entries changed.</string>
+    <string name="tools_history_revert_noop">Nothing to revert.</string>
+</resources>
