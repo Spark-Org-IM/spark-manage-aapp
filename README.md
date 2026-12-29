@@ -130,6 +130,7 @@ GitHub Actions（`.github/workflows/android.yml`）：
 - [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md)：声明式扩展清单，新增管理页面不必改代码。
 - [`docs/PUSH.md`](docs/PUSH.md)：UnifiedPush 推送实现（站内通知）。
 - [`docs/PORTING.md`](docs/PORTING.md)：状态功能从主应用剥离时的接线说明。
+- [`docs/TRANSLATING.md`](docs/TRANSLATING.md)：界面翻译规范与 Weblate 组件配置。
 
 ## 许可
 
